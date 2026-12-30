@@ -47,6 +47,7 @@ import {
   ColorAnimMode,
   IconAnimMode,
   IconAnimTrigger,
+  IconColorMode,
   VisibleMenusConfig,
 } from '../types/models';
 import {
@@ -791,6 +792,96 @@ export function SetingTampilanView({
           </div>
 
           <div className="pt-4 border-t border-[#F1F5F9]">
+            <div className="mb-3">
+              <h4 className="text-sm font-semibold text-[#0F172A]">Warna-warni Icon</h4>
+              <p className="text-xs text-[#64748B] mt-0.5">
+                Pilih palet warna animasi yang berganti halus pada icon aplikasi
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+              {(
+                [
+                  [
+                    'default',
+                    'Warna Asli',
+                    'Ikuti warna tombol & tema',
+                    'linear-gradient(135deg, #94a3b8, #475569)',
+                    '',
+                  ],
+                  [
+                    'rainbow',
+                    'Pelangi',
+                    'Merah, kuning, hijau, biru, ungu',
+                    'linear-gradient(135deg, #f43f5e, #f59e0b, #10b981, #06b6d4, #3b82f6, #a855f7)',
+                    'icon-color-demo-rainbow',
+                  ],
+                  [
+                    'neon',
+                    'Neon Cerah',
+                    'Kilau neon kontras tinggi',
+                    'linear-gradient(135deg, #ff2a85, #facc15, #22d3ee, #a3e635)',
+                    'icon-color-demo-neon',
+                  ],
+                  [
+                    'pastel',
+                    'Pastel Lembut',
+                    'Gradasi warna pastel kalem',
+                    'linear-gradient(135deg, #fb7185, #fdba74, #6ee7b7, #93c5fd)',
+                    'icon-color-demo-pastel',
+                  ],
+                  [
+                    'sunset',
+                    'Senja Hangat',
+                    'Merah muda, oranye, kuning',
+                    'linear-gradient(135deg, #f43f5e, #fb923c, #facc15)',
+                    'icon-color-demo-sunset',
+                  ],
+                  [
+                    'ocean',
+                    'Samudra Segar',
+                    'Teal, sian, dan biru laut',
+                    'linear-gradient(135deg, #14b8a6, #06b6d4, #3b82f6)',
+                    'icon-color-demo-ocean',
+                  ],
+                ] as Array<[IconColorMode, string, string, string, string]>
+              ).map(([id, label, desc, swatchBg, demoColorClass]) => {
+                const selected = draft.iconColorMode === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => patch('iconColorMode', id)}
+                    className={`card-lift text-left p-4 rounded-xl border ${
+                      selected
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)]'
+                        : 'border-[#E2E8F0] bg-white hover:border-[#CBD5E1]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="w-9 h-9 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center shadow-xs">
+                        <Sparkles
+                          className={`w-4 h-4 ${
+                            demoColorClass || 'text-[#64748B]'
+                          }`}
+                        />
+                      </span>
+                      {selected && (
+                        <Check className="w-4 h-4 text-[var(--accent-primary)] shrink-0" />
+                      )}
+                    </div>
+                    <span
+                      className="block h-1.5 w-full rounded-full mb-2.5"
+                      style={{ backgroundImage: swatchBg }}
+                    />
+                    <p className="text-sm font-semibold text-[#0F172A]">{label}</p>
+                    <p className="text-xs text-[#64748B] mt-0.5">{desc}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[#F1F5F9]">
             <h4 className="text-sm font-semibold text-[#0F172A] mb-3">Kapan Animasi Aktif?</h4>
             <div className="inline-flex flex-wrap gap-2">
               {(
@@ -820,11 +911,11 @@ export function SetingTampilanView({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-semibold text-[#0F172A]">Uji Coba Animasi Icon</p>
               <span className="text-xs text-[#64748B]">
-                {draft.iconAnim === 'none'
-                  ? 'Animasi icon dimatikan'
+                {draft.iconAnim === 'none' && draft.iconColorMode === 'default'
+                  ? 'Animasi gerak dan warna icon dimatikan'
                   : draft.iconAnimTrigger === 'hover'
-                  ? 'Arahkan kursor ke tombol untuk melihat gerakan'
-                  : 'Icon bergerak terus di seluruh aplikasi'}
+                    ? 'Arahkan kursor ke tombol untuk melihat gerakan & warna'
+                    : 'Gerakan & warna icon berjalan terus di seluruh aplikasi'}
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-3">

@@ -233,10 +233,10 @@ export function LoginPage({
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 relative isolate overflow-hidden">
-      {/* Live Customizable Background Layer */}
-      <div className="app-bg-layer no-print" aria-hidden="true">
-        {appearance.bgType === 'image' && customBgUrl && (
+    <div className="min-h-screen flex items-center justify-center p-4 sm:p-8 relative isolate overflow-hidden">
+      {/* Live Animated Color Aurora Backdrop */}
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden no-print" aria-hidden="true">
+        {appearance.bgType === 'image' && customBgUrl ? (
           <>
             <div
               className="absolute inset-0"
@@ -261,146 +261,188 @@ export function LoginPage({
               className="absolute inset-0"
               style={{
                 backgroundColor: appearance.bgBaseColor,
-                opacity: appearance.bgOverlayOpacity / 100,
+                opacity: Math.max(0.28, appearance.bgOverlayOpacity / 100),
               }}
             />
           </>
+        ) : (
+          <div className="login-aurora-canvas absolute inset-0" />
         )}
+
+        {/* Animated Color Aura Ribbons (GPU-composited transform & opacity) */}
+        <div className="login-orb-1 absolute -top-28 -left-24 w-[460px] h-[460px] rounded-full blur-3xl" />
+        <div className="login-orb-2 absolute -top-20 -right-24 w-[440px] h-[440px] rounded-full blur-3xl" />
+        <div className="login-orb-3 absolute -bottom-32 left-1/3 w-[480px] h-[480px] rounded-full blur-3xl" />
       </div>
 
-      {/* Main Centered Split Card */}
-      <div className="relative z-10 w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 rounded-3xl overflow-hidden shadow-2xl border border-white/60 bg-white/95 backdrop-blur-md modal-enter">
-        {/* Left Brand Panel */}
-        <div
-          className="md:col-span-5 relative overflow-hidden p-8 text-white flex flex-col justify-between gap-8"
-          style={{
-            backgroundImage: `linear-gradient(155deg, ${appearance.sidebarBg} 0%, ${appearance.primaryColor} 125%)`,
-          }}
-        >
-          <div
-            aria-hidden="true"
-            className="absolute -top-20 -right-20 w-56 h-56 rounded-full opacity-25 pointer-events-none"
-            style={{ backgroundColor: appearance.secondaryColor }}
-          />
-          <div
-            aria-hidden="true"
-            className="absolute -bottom-16 -left-16 w-48 h-48 rounded-full opacity-20 pointer-events-none bg-white"
-          />
+      {/* Main Centered Split Card with Animated Prism Color Rim */}
+      <div className="relative z-10 w-full max-w-[980px] p-[2px] rounded-[26px] login-prism-border shadow-2xl shadow-black/35 modal-enter">
+        <div className="w-full grid grid-cols-1 md:grid-cols-12 rounded-[24px] overflow-hidden bg-white">
+          {/* Left Animated Color Brand Panel */}
+          <div className="md:col-span-5 relative overflow-hidden p-7 sm:p-8 text-white flex flex-col justify-between gap-7 login-brand-panel">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 opacity-20 pointer-events-none"
+              style={{
+                backgroundImage:
+                  'radial-gradient(rgba(255,255,255,0.28) 1px, transparent 1px)',
+                backgroundSize: '20px 20px',
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="login-orb-1 absolute -top-20 -right-20 w-56 h-56 rounded-full pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="login-orb-3 absolute -bottom-20 -left-16 w-52 h-52 rounded-full pointer-events-none"
+            />
 
-          <div className="relative z-10 space-y-6">
-            <div className="flex items-center gap-3">
-              {websiteLogoUrl ? (
-                <div className="w-10 h-10 rounded-xl bg-white/95 p-1 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
-                  <img
-                    src={websiteLogoUrl}
-                    alt="Logo website"
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-              ) : (
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-display font-bold text-lg shadow-md shrink-0"
-                  style={{
-                    backgroundImage: `linear-gradient(135deg, ${appearance.primaryColor}, ${appearance.secondaryColor})`,
-                  }}
-                >
-                  W
-                </div>
-              )}
-              {schoolLogoUrl && (
-                <>
-                  <span className="h-7 w-px bg-white/25 shrink-0" aria-hidden="true" />
-                  <div className="w-10 h-10 rounded-xl bg-white/95 p-1 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+            <div className="relative z-10 space-y-6">
+              <div className="flex items-center gap-3">
+                {websiteLogoUrl ? (
+                  <div className="w-11 h-11 rounded-xl bg-white/95 p-1 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
                     <img
-                      src={schoolLogoUrl}
-                      alt="Logo sekolah"
+                      src={websiteLogoUrl}
+                      alt="Logo website"
                       className="w-full h-full object-contain"
                     />
                   </div>
-                </>
-              )}
-              <div className="min-w-0">
-                <p className="font-display text-xl font-bold tracking-tight leading-none">
-                  WaliKu
-                </p>
-                <p className="text-xs text-white/75 mt-1 truncate">
-                  {activeKelas?.namaSekolah || 'Administrasi Kelas'}
+                ) : (
+                  <div
+                    className="w-11 h-11 rounded-xl flex items-center justify-center text-white font-display font-bold text-lg shadow-md shrink-0 border border-white/25"
+                    style={{
+                      backgroundImage: `linear-gradient(135deg, ${appearance.primaryColor}, ${appearance.secondaryColor})`,
+                    }}
+                  >
+                    W
+                  </div>
+                )}
+                {schoolLogoUrl && (
+                  <>
+                    <span className="h-7 w-px bg-white/25 shrink-0" aria-hidden="true" />
+                    <div className="w-11 h-11 rounded-xl bg-white/95 p-1 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+                      <img
+                        src={schoolLogoUrl}
+                        alt="Logo sekolah"
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                  </>
+                )}
+                <div className="min-w-0">
+                  <p className="font-display text-xl font-bold tracking-tight leading-none text-white">
+                    WaliKu
+                  </p>
+                  <p className="text-xs text-white/80 mt-1 truncate">
+                    {activeKelas?.namaSekolah || 'Administrasi Kelas'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="h-[3px] w-20 rounded-full login-rainbow-bar" />
+
+              <div>
+                <h1
+                  className="font-display text-2xl sm:text-[26px] font-bold leading-snug tracking-tight text-white"
+                  style={{ textWrap: 'balance' }}
+                >
+                  Ruang masuk wali kelas &amp; siswa
+                </h1>
+                <p className="mt-2.5 text-sm text-white/85 leading-relaxed">
+                  Kelola rombongan belajar, iuran kas bulanan, serta catatan ketidakhadiran dalam satu tempat yang rapi dan berwarna.
                 </p>
               </div>
             </div>
 
-            <div>
-              <h1 className="font-display text-2xl font-bold leading-snug tracking-tight">
-                Ruang masuk wali kelas &amp; siswa
-              </h1>
-              <p className="mt-2.5 text-sm text-white/80 leading-relaxed">
-                Akses rekap data kelas, iuran kas bulanan, dan catatan ketidakhadiran sesuai peran akun Anda.
-              </p>
+            {/* Real Data Summary + Role Capabilities */}
+            <div className="relative z-10 space-y-5">
+              <div className="grid grid-cols-3 gap-3 py-3.5 border-y border-white/20">
+                <div>
+                  <p className="text-[11px] text-white/75">Kelas</p>
+                  <p className="mt-0.5 font-mono text-lg font-bold text-white tabular-nums">
+                    {kelasList.length}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] text-white/75">Siswa</p>
+                  <p className="mt-0.5 font-mono text-lg font-bold text-white tabular-nums">
+                    {siswaList.length}
+                  </p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] text-white/75">Semester</p>
+                  <p className="mt-0.5 text-sm font-bold text-white truncate">
+                    {activeKelas?.semester || 'Ganjil'}
+                  </p>
+                </div>
+              </div>
+
+              <ul className="space-y-2.5 text-xs text-white/90">
+                <li className="flex items-center gap-2.5">
+                  <BookOpen className="w-4 h-4 shrink-0 text-[#99F6E4]" />
+                  <span>Admin mengelola kelas, siswa, kas, absensi &amp; tampilan</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Wallet className="w-4 h-4 shrink-0 text-[#BAE6FD]" />
+                  <span>Siswa dapat membuka semua menu utama tanpa hak hapus data</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <ClipboardCheck className="w-4 h-4 shrink-0 text-[#FDE68A]" />
+                  <span>Riwayat Sakit, Izin &amp; Alpha lengkap dengan bukti</span>
+                </li>
+              </ul>
             </div>
           </div>
 
-          <ul className="relative z-10 space-y-3 text-xs text-white/85">
-            <li className="flex items-center gap-2.5">
-              <BookOpen className="w-4 h-4 shrink-0 text-white/90" />
-              <span>Admin mengelola kelas, siswa, kas, absensi &amp; tampilan</span>
-            </li>
-            <li className="flex items-center gap-2.5">
-              <Wallet className="w-4 h-4 shrink-0 text-white/90" />
-              <span>Siswa dapat membuka semua menu utama tanpa hak hapus data</span>
-            </li>
-            <li className="flex items-center gap-2.5">
-              <ClipboardCheck className="w-4 h-4 shrink-0 text-white/90" />
-              <span>Riwayat Sakit, Izin &amp; Alpha lengkap dengan bukti</span>
-            </li>
-          </ul>
-        </div>
+          {/* Right Form Panel */}
+          <div className="md:col-span-7 relative p-7 sm:p-10 flex flex-col justify-center bg-white">
+            <div aria-hidden="true" className="login-rainbow-bar absolute inset-x-0 top-0 h-[3px]" />
 
-        {/* Right Form Panel */}
-        <div className="md:col-span-7 p-7 sm:p-10 flex flex-col justify-center bg-white">
-          {/* Role Switcher */}
-          <div
-            className="grid grid-cols-2 gap-1.5 p-1.5 bg-[#F1F5F9] rounded-2xl mb-6"
-            role="tablist"
-            aria-label="Pilih jenis akun"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={roleTab === 'admin'}
-              onClick={() => switchRole('admin')}
-              className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-semibold rounded-xl whitespace-nowrap ${
-                roleTab === 'admin'
-                  ? 'btn-primary shadow-sm'
-                  : 'text-[#475569] hover:text-[#0F172A]'
-              }`}
-            >
-              <ShieldCheck className="w-4 h-4 shrink-0" />
-              Akun Admin
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={roleTab === 'siswa'}
-              onClick={() => switchRole('siswa')}
-              className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-semibold rounded-xl whitespace-nowrap ${
-                roleTab === 'siswa'
-                  ? 'btn-indigo shadow-sm'
-                  : 'text-[#475569] hover:text-[#0F172A]'
-              }`}
-            >
-              <GraduationCap className="w-4 h-4 shrink-0" />
-              Akun Siswa
-            </button>
-          </div>
-
-          {error && (
+            {/* Role Switcher */}
             <div
-              role="alert"
-              className="mb-4 px-3.5 py-2.5 rounded-xl text-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA]"
+              className="grid grid-cols-2 gap-1.5 p-1.5 bg-[#F1F5F9] border border-[#E2E8F0] rounded-2xl mb-6"
+              role="tablist"
+              aria-label="Pilih jenis akun"
             >
-              {error}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={roleTab === 'admin'}
+                onClick={() => switchRole('admin')}
+                className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-semibold rounded-xl whitespace-nowrap shrink-0 ${
+                  roleTab === 'admin'
+                    ? 'btn-primary shadow-sm'
+                    : 'text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                Akun Admin
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={roleTab === 'siswa'}
+                onClick={() => switchRole('siswa')}
+                className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-semibold rounded-xl whitespace-nowrap shrink-0 ${
+                  roleTab === 'siswa'
+                    ? 'btn-indigo shadow-sm'
+                    : 'text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                <GraduationCap className="w-4 h-4 shrink-0" />
+                Akun Siswa
+              </button>
             </div>
-          )}
+
+            {error && (
+              <div
+                role="alert"
+                className="mb-4 px-3.5 py-2.5 rounded-xl text-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA]"
+              >
+                {error}
+              </div>
+            )}
 
           {/* ADMIN TAB */}
           {roleTab === 'admin' && (
@@ -680,9 +722,10 @@ export function LoginPage({
             </form>
           )}
 
-          <p className="mt-6 text-[11px] text-[#64748B] text-center">
-            Autentikasi tersimpan lokal di browser perangkat ini dengan hash terenkripsi.
-          </p>
+            <p className="mt-6 text-[11px] text-[#64748B] text-center">
+              Autentikasi tersimpan lokal di browser perangkat ini dengan hash terenkripsi.
+            </p>
+          </div>
         </div>
       </div>
     </div>

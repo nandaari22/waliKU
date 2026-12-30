@@ -19,6 +19,8 @@ import {
   GraduationCap,
   Wallet,
   ClipboardX,
+  ArrowUpRight,
+  ArrowDownRight,
 } from 'lucide-react';
 import {
   AbsensiRecord,
@@ -59,7 +61,6 @@ export function DashboardView({
   siswaList,
   mapelList,
   nilaiList,
-  pembayaranKasList,
   transaksiKasList,
   absensiList,
   onNavigate,
@@ -119,10 +120,19 @@ export function DashboardView({
 
     const paidByStudent = new Map<string, number>();
     let terkumpulBulanIni = 0;
+    let pemasukanBulanIni = 0;
+    let pengeluaranBulanIni = 0;
     transaksiKasList.forEach((t) => {
-      if (t.bulan === currentMonth && t.tipe === 'Pemasukan' && t.kategori === 'Kelas' && t.siswaId) {
-        paidByStudent.set(t.siswaId, (paidByStudent.get(t.siswaId) ?? 0) + t.nominal);
-        terkumpulBulanIni += t.nominal;
+      if (t.bulan === currentMonth) {
+        if (t.tipe === 'Pemasukan') {
+          pemasukanBulanIni += t.nominal;
+          if (t.kategori === 'Kelas' && t.siswaId) {
+            paidByStudent.set(t.siswaId, (paidByStudent.get(t.siswaId) ?? 0) + t.nominal);
+            terkumpulBulanIni += t.nominal;
+          }
+        } else {
+          pengeluaranBulanIni += t.nominal;
+        }
       }
     });
 
@@ -134,6 +144,8 @@ export function DashboardView({
     return {
       saldoAkhir,
       terkumpulBulanIni,
+      pemasukanBulanIni,
+      pengeluaranBulanIni,
       targetBulanIni,
       lunasCount,
       persenLunas:
@@ -186,64 +198,18 @@ export function DashboardView({
     });
   }, [currentMonth, absensiList, transaksiKasList]);
 
-  // Students needing homeroom attention
-  const attentionList = useMemo(() => {
-    const items: Array<{
-      siswaId: string;
-      nama: string;
-      nis: string;
-      reasons: string[];
-      severity: 'high' | 'medium';
-    }> = [];
-
-    activeStudents.forEach((s) => {
-      const reasons: string[] = [];
-      let high = false;
-
-      const alphaBulanIni = absensiList.filter(
-        (a) => a.siswaId === s.id && a.tanggal.startsWith(currentMonth) && a.status === 'Alpha'
-      ).length;
-      if (alphaBulanIni >= 2) {
-        reasons.push(`${alphaBulanIni}× Alpha bulan ini`);
-        high = true;
-      } else if (alphaBulanIni === 1) {
-        reasons.push('1× Alpha bulan ini');
-      }
-
-      const avgObj = gradeStats.studentAvgs.find((g) => g.siswa.id === s.id);
-      if (avgObj && avgObj.avg < kelas.kkmDefault) {
-        reasons.push(`Rata-rata ${avgObj.avg.toFixed(1)} (< KKM ${kelas.kkmDefault})`);
-        high = true;
-      }
-
-      const totalPaidKas = transaksiKasList
-        .filter(
-          (t) =>
-            t.siswaId === s.id &&
-            t.bulan === currentMonth &&
-            t.tipe === 'Pemasukan' &&
-            t.kategori === 'Kelas'
-        )
-        .reduce((sum, t) => sum + t.nominal, 0);
-      if (totalPaidKas === 0) {
-        reasons.push(`Kas ${formatBulanTahun(currentMonth, true)} belum lunas`);
-      } else if (totalPaidKas < kelas.iuranKasBulanan) {
-        reasons.push(`Kas kurang ${formatRupiah(kelas.iuranKasBulanan - totalPaidKas)}`);
-      }
-
-      if (reasons.length > 0) {
-        items.push({
-          siswaId: s.id,
-          nama: s.nama,
-          nis: s.nis,
-          reasons,
-          severity: high ? 'high' : 'medium',
-        });
-      }
-    });
-
-    return items.sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'high' ? -1 : 1)).slice(0, 6);
-  }, [activeStudents, absensiList, currentMonth, gradeStats.studentAvgs, kelas.kkmDefault, pembayaranKasList]);
+  // Transaksi kas kelas terbaru
+  const recentTransaksiKas = useMemo(
+    () =>
+      [...transaksiKasList]
+        .sort((a, b) => {
+          const byDate = b.tanggal.localeCompare(a.tanggal);
+          if (byDate !== 0) return byDate;
+          return (b.createdAt || '').localeCompare(a.createdAt || '');
+        })
+        .slice(0, 5),
+    [transaksiKasList]
+  );
 
   const recentAbsensi = useMemo(
     () =>
@@ -631,55 +597,117 @@ export function DashboardView({
         </div>
       </section>
 
-      {/* Bottom Split: Perlu Perhatian & Absensi Terbaru */}
+      {/* Bottom Split: Kas Kelas & Absensi Terbaru */}
       <section className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
-        {/* Perlu Perhatian */}
+        {/* Kas Kelas */}
         <div className="bg-white border border-[#E2E8F0] rounded-2xl flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-[#E2E8F0] bg-gradient-to-r from-[#FFF1F2]/70 to-white">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-[#E2E8F0] bg-gradient-to-r from-[#ECFDF5]/80 to-white">
             <div>
-              <h2 className="text-base font-semibold text-[#0F172A]">Siswa Perlu Perhatian</h2>
+              <h2 className="text-base font-semibold text-[#0F172A]">Kas Kelas</h2>
               <p className="text-xs text-[#64748B] mt-0.5">
-                Berdasarkan nilai di bawah KKM, Alpha, atau tunggakan kas bulan ini
+                Ringkasan kas {formatBulanTahun(currentMonth, true)} &amp; transaksi terbaru
               </p>
             </div>
             <button
               type="button"
-              onClick={() => onNavigate('data-siswa')}
-              className="btn-link-arrow inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#0E7490] bg-[#ECFEFF] hover:bg-[#CFFAFE] whitespace-nowrap shrink-0"
+              onClick={() => onNavigate('khas-kelas')}
+              className="btn-link-arrow inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#047857] bg-[#ECFDF5] hover:bg-[#D1FAE5] whitespace-nowrap shrink-0"
             >
-              Data siswa
+              Buka kas kelas
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          {attentionList.length === 0 ? (
+          <div className="px-5 py-3.5 border-b border-[#F1F5F9] bg-[#F8FAFC]/70 space-y-3">
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <p className="text-[11px] font-medium text-[#64748B]">Masuk Bulan Ini</p>
+                <p className="mt-0.5 font-mono text-sm font-bold text-[#059669] tabular-nums">
+                  +{formatRupiah(kasStats.pemasukanBulanIni)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-medium text-[#64748B]">Keluar Bulan Ini</p>
+                <p className="mt-0.5 font-mono text-sm font-bold text-[#E11D48] tabular-nums">
+                  -{formatRupiah(kasStats.pengeluaranBulanIni)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-medium text-[#64748B]">Siswa Lunas</p>
+                <p className="mt-0.5 font-mono text-sm font-bold text-[#0F172A] tabular-nums">
+                  {kasStats.lunasCount}/{activeStudents.length}{' '}
+                  <span className="text-xs font-semibold text-[#059669]">
+                    ({kasStats.persenLunas}%)
+                  </span>
+                </p>
+              </div>
+            </div>
+            <div className="w-full h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-300"
+                style={{
+                  width: `${kasStats.persenLunas}%`,
+                  backgroundColor: appearance.primaryColor,
+                }}
+              />
+            </div>
+          </div>
+
+          {recentTransaksiKas.length === 0 ? (
             <div className="p-8 text-center text-sm text-[#64748B]">
-              Semua siswa dalam kondisi baik — nilai tuntas, kas lancar, dan tidak ada catatan Alpha bulan ini.
+              Belum ada transaksi kas kelas yang tercatat.
             </div>
           ) : (
             <ul className="divide-y divide-[#F1F5F9]">
-              {attentionList.map((item) => (
-                <li
-                  key={item.siswaId}
-                  className="px-5 py-3.5 flex items-start justify-between gap-4 hover:bg-[#F8FAFC] transition-colors"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#0F172A] truncate">{item.nama}</p>
-                    <p className="text-xs text-[#64748B] mt-0.5">
-                      <span className="font-mono tabular-nums">{item.nis}</span>
-                      <span className="mx-1.5" aria-hidden="true">·</span>
-                      {item.reasons.join(' · ')}
-                    </p>
-                  </div>
-                  <span
-                    className={`text-xs font-medium whitespace-nowrap shrink-0 ${
-                      item.severity === 'high' ? 'text-[#B91C1C]' : 'text-[#B45309]'
-                    }`}
+              {recentTransaksiKas.map((trx) => {
+                const isMasuk = trx.tipe === 'Pemasukan';
+                return (
+                  <li
+                    key={trx.id}
+                    className="px-5 py-3 flex items-center justify-between gap-4 hover:bg-[#F8FAFC] transition-colors"
                   >
-                    {item.severity === 'high' ? 'Prioritas' : 'Pantau'}
-                  </span>
-                </li>
-              ))}
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                          isMasuk
+                            ? 'bg-[#ECFDF5] text-[#059669]'
+                            : 'bg-[#FFF1F2] text-[#E11D48]'
+                        }`}
+                      >
+                        {isMasuk ? (
+                          <ArrowDownRight className="w-4 h-4" />
+                        ) : (
+                          <ArrowUpRight className="w-4 h-4" />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-[#0F172A] truncate">
+                          {trx.deskripsi || trx.siswaNama || trx.kategori}
+                        </p>
+                        <p className="text-xs text-[#64748B] mt-0.5 truncate">
+                          <span className="font-medium text-[#475569]">{trx.kategori}</span>
+                          {trx.siswaNama && (
+                            <>
+                              <span className="mx-1.5" aria-hidden="true">·</span>
+                              <span>{trx.siswaNama}</span>
+                            </>
+                          )}
+                          <span className="mx-1.5" aria-hidden="true">·</span>
+                          <span className="tabular-nums">{formatTanggalPendek(trx.tanggal)}</span>
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`font-mono text-xs sm:text-sm font-semibold tabular-nums whitespace-nowrap shrink-0 ${
+                        isMasuk ? 'text-[#059669]' : 'text-[#E11D48]'
+                      }`}
+                    >
+                      {isMasuk ? '+' : '-'}
+                      {formatRupiah(trx.nominal)}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

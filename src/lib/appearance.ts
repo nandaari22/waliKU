@@ -232,6 +232,7 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
   buttonRadius: 'medium',
   iconAnim: 'float',
   iconAnimTrigger: 'hover',
+  iconColorMode: 'default',
   attendanceChartType: 'bar',
   cashChartType: 'area',
   barCornerStyle: 'rounded',
@@ -403,6 +404,15 @@ export function loadAppearance(): AppearanceSettings {
         parsed.iconAnimTrigger === 'always' || parsed.iconAnimTrigger === 'hover'
           ? parsed.iconAnimTrigger
           : DEFAULT_APPEARANCE.iconAnimTrigger,
+      iconColorMode:
+        parsed.iconColorMode === 'default' ||
+        parsed.iconColorMode === 'rainbow' ||
+        parsed.iconColorMode === 'neon' ||
+        parsed.iconColorMode === 'pastel' ||
+        parsed.iconColorMode === 'sunset' ||
+        parsed.iconColorMode === 'ocean'
+          ? parsed.iconColorMode
+          : DEFAULT_APPEARANCE.iconColorMode,
       tableHeaderBg: isValidHex(parsed.tableHeaderBg)
         ? parsed.tableHeaderBg
         : DEFAULT_TABLE_COLORS.tableHeaderBg,
@@ -556,6 +566,7 @@ export function applyAppearanceToDocument(settings: AppearanceSettings): void {
   root.dataset.btnAnim = settings.buttonAnim;
   root.dataset.iconAnim = settings.iconAnim;
   root.dataset.iconAnimTrigger = settings.iconAnimTrigger;
+  root.dataset.iconColor = settings.iconColorMode;
   root.dataset.bgType = settings.bgType;
   root.dataset.cardStyle = settings.cardStyle;
 }

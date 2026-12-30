@@ -141,6 +141,7 @@ export type ButtonAnimMode = 'smooth' | 'bounce' | 'shine' | 'pulse' | 'minimal'
 export type ButtonRadius = 'sharp' | 'medium' | 'pill';
 export type IconAnimMode = 'none' | 'bounce' | 'pulse' | 'float' | 'wiggle' | 'spin';
 export type IconAnimTrigger = 'always' | 'hover';
+export type IconColorMode = 'default' | 'rainbow' | 'neon' | 'pastel' | 'sunset' | 'ocean';
 export type CardStyle = 'soft' | 'clean' | 'bold';
 export type AttendanceChartType = 'bar' | 'line' | 'area' | 'horizontal-bar';
 export type CashChartType = 'area' | 'line' | 'bar';
@@ -222,6 +223,7 @@ export interface AppearanceSettings {
   buttonRadius: ButtonRadius;
   iconAnim: IconAnimMode;
   iconAnimTrigger: IconAnimTrigger;
+  iconColorMode: IconColorMode;
   attendanceChartType: AttendanceChartType;
   cashChartType: CashChartType;
   barCornerStyle: BarCornerStyle;
