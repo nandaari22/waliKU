@@ -1,0 +1,6 @@
+{
+  "name": "WaliKu",
+  "description": "Aplikasi wali kelas untuk mengelola data kelas, siswa, nilai, khas kelas dengan laporan bulanan, dan absensi harian (sakit, izin, alpha) dengan bukti dokumen.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
