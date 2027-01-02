@@ -287,50 +287,48 @@ export function DataSiswaView({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       {/* Header action bar (no tabs) */}
-      <div className="flex flex-wrap items-center justify-end gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setImportModalOpen(true)}
-            className="btn-emerald inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-xl whitespace-nowrap shrink-0"
-          >
-            <Upload className="w-4 h-4" />
-            Impor Excel
-          </button>
-          <button
-            type="button"
-            onClick={openAddSiswa}
-            className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-xl whitespace-nowrap shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            Tambah Siswa
-          </button>
-        </div>
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => setImportModalOpen(true)}
+          className="btn-emerald min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap shrink-0"
+        >
+          <Upload className="w-4 h-4" />
+          Impor Excel
+        </button>
+        <button
+          type="button"
+          onClick={openAddSiswa}
+          className="btn-primary min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap shrink-0"
+        >
+          <Plus className="w-4 h-4" />
+          Tambah Siswa
+        </button>
       </div>
 
-      {/* Daftar Siswa Table */}
+      {/* Daftar Siswa */}
       <div className="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden shadow-sm">
         {/* Search & Filters */}
-        <div className="p-4 border-b border-[#E2E8F0] bg-gradient-to-r from-[#ECFEFF]/70 via-white to-[#F0FDFA]/50 flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-[220px]">
+        <div className="p-3.5 sm:p-4 border-b border-[#E2E8F0] bg-gradient-to-r from-[#ECFEFF]/70 via-white to-[#F0FDFA]/50 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
+          <div className="relative flex-1 min-w-0 sm:min-w-[220px]">
             <Search className="w-4 h-4 text-[#0891B2] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nama, NIS, NISN, atau jabatan di kelas..."
+              placeholder="Cari nama, NIS, NISN, atau jabatan..."
               className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-xl"
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2">
             <select
               value={genderFilter}
               onChange={(e) => setGenderFilter(e.target.value as 'ALL' | Gender)}
               aria-label="Filter jenis kelamin"
-              className="px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#334155]"
+              className="w-full sm:w-auto px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-xl text-[#334155]"
             >
               <option value="ALL">Semua L/P</option>
               <option value="L">Laki-laki</option>
@@ -341,7 +339,7 @@ export function DataSiswaView({
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'ALL' | StudentStatus)}
               aria-label="Filter status siswa"
-              className="px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#334155]"
+              className="w-full sm:w-auto px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-xl text-[#334155]"
             >
               <option value="ALL">Semua Status</option>
               <option value="Aktif">Aktif</option>
@@ -352,7 +350,7 @@ export function DataSiswaView({
         </div>
 
         {filteredSiswa.length === 0 ? (
-          <div className="py-14 px-6 text-center">
+          <div className="py-12 px-6 text-center">
             <UserPlus className="w-8 h-8 text-[#94A3B8] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0F172A]">
               {siswaList.length === 0
@@ -368,7 +366,7 @@ export function DataSiswaView({
               <button
                 type="button"
                 onClick={openAddSiswa}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#0F5C4D] hover:bg-[#0B463B] rounded-lg"
+                className="mt-4 min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#0F5C4D] hover:bg-[#0B463B] rounded-xl"
               >
                 <Plus className="w-4 h-4" />
                 Tambah Siswa Pertama
@@ -376,119 +374,205 @@ export function DataSiswaView({
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="app-table w-full text-sm">
-              <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-left text-xs font-medium text-[#64748B]">
-                <tr>
-                  {cols.no && <th className="px-4 py-3 w-12 text-center">No</th>}
-                  {cols.nis && <th className="px-4 py-3 w-28">NIS</th>}
-                  {cols.nisn && <th className="px-4 py-3 w-32">NISN</th>}
-                  <th className="px-4 py-3 min-w-[200px]">Nama Lengkap</th>
-                  {cols.profil && <th className="px-4 py-3 w-28 text-center">Profil Siswa</th>}
-                  {cols.lp && <th className="px-4 py-3 w-14 text-center">L/P</th>}
-                  {cols.jabatan && <th className="px-4 py-3 min-w-[160px]">Jabatan di Kelas</th>}
-                  {cols.status && <th className="px-4 py-3 w-24">Status</th>}
-                  {cols.aksi && <th className="px-4 py-3 text-right w-24">Aksi</th>}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#F1F5F9]">
-                {filteredSiswa.map((s, idx) => {
-                  const jabatan = s.jabatanKelas || 'Anggota';
-                  const isPengurus = jabatan !== 'Anggota';
-                  return (
-                    <tr key={s.id} className="hover:bg-[#ECFEFF]/45 transition-colors">
-                      {cols.no && (
-                        <td className="px-4 py-2.5 text-center font-mono text-xs text-[#64748B] tabular-nums">
-                          {idx + 1}
-                        </td>
-                      )}
-                      {cols.nis && (
-                        <td className="px-4 py-2.5 font-mono text-xs font-semibold text-[#0E7490] tabular-nums whitespace-nowrap">
-                          {s.nis}
-                        </td>
-                      )}
-                      {cols.nisn && (
-                        <td className="px-4 py-2.5 font-mono text-xs text-[#475569] tabular-nums whitespace-nowrap">
-                          {s.nisn || '—'}
-                        </td>
-                      )}
-                      <td className="px-4 py-2.5">
-                        <p className="font-medium text-[#0F172A]">{s.nama}</p>
-                      </td>
-                      {cols.profil && (
-                        <td className="px-4 py-2 text-center">
+          <>
+            {/* Mobile Card List */}
+            <ul className="md:hidden divide-y divide-[#E2E8F0]">
+              {filteredSiswa.map((s) => {
+                const jabatan = s.jabatanKelas || 'Anggota';
+                const isPengurus = jabatan !== 'Anggota';
+                return (
+                  <li key={s.id} className="p-3.5 space-y-2.5">
+                    <div className="flex items-start gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setProfileSiswa(s)}
+                        aria-label={`Lihat profil ${s.nama}`}
+                        className="shrink-0 rounded-xl focus-visible:outline-[#0D9488]"
+                      >
+                        <StudentPhoto
+                          name={s.nama}
+                          fotoUrl={s.fotoUrl}
+                          fotoMeta={s.fotoMeta}
+                          size="sm"
+                        />
+                      </button>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
                           <button
                             type="button"
                             onClick={() => setProfileSiswa(s)}
-                            title={`Lihat profil & foto ${s.nama}`}
-                            className="btn-icon inline-flex items-center justify-center rounded-lg focus-visible:outline-[#0D9488] hover:shadow-md"
+                            className="text-left font-semibold text-sm text-[#0F172A] leading-snug break-words"
                           >
-                            <StudentPhoto
-                              name={s.nama}
-                              fotoUrl={s.fotoUrl}
-                              fotoMeta={s.fotoMeta}
-                              size="sm"
-                            />
+                            {s.nama}
                           </button>
-                        </td>
-                      )}
-                      {cols.lp && (
-                        <td className="px-4 py-2.5 text-center text-xs font-semibold text-[#334155]">
-                          {s.jenisKelamin}
-                        </td>
-                      )}
-                      {cols.jabatan && (
-                        <td className="px-4 py-2.5">
                           <span
-                            className={`text-sm ${
-                              isPengurus ? 'font-semibold text-[#1D4ED8]' : 'text-[#64748B]'
-                            }`}
-                          >
-                            {jabatan}
-                          </span>
-                        </td>
-                      )}
-                      {cols.status && (
-                        <td className="px-4 py-2.5">
-                          <span
-                            className={`text-xs font-semibold ${
+                            className={`text-[11px] font-semibold shrink-0 ${
                               s.status === 'Aktif' ? 'text-[#059669]' : 'text-[#64748B]'
                             }`}
                           >
                             {s.status}
                           </span>
-                        </td>
+                        </div>
+                        <p className="mt-0.5 font-mono text-xs text-[#0E7490] tabular-nums">
+                          NIS {s.nis}
+                          {s.nisn ? ` · NISN ${s.nisn}` : ''}
+                        </p>
+                        <p className="mt-0.5 text-xs text-[#475569]">
+                          {s.jenisKelamin === 'L' ? 'Laki-laki' : 'Perempuan'} ·{' '}
+                          <span className={isPengurus ? 'font-semibold text-[#1D4ED8]' : ''}>
+                            {jabatan}
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setProfileSiswa(s)}
+                        className="btn-secondary flex-1 min-h-[40px] px-3 py-1.5 text-xs font-semibold text-[#334155] bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl"
+                      >
+                        Lihat Profil
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEditSiswa(s)}
+                        className="btn-secondary min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#0891B2] bg-[#ECFEFF] border border-[#A5F3FC] rounded-xl"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        Edit
+                      </button>
+                      {canDelete && (
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(s)}
+                          aria-label={`Hapus ${s.nama}`}
+                          className="btn-danger min-w-[40px] min-h-[40px] inline-flex items-center justify-center p-2 text-[#E11D48] bg-[#FFF1F2] border border-[#FECDD3] rounded-xl shrink-0"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       )}
-                      {cols.aksi && (
-                        <td className="px-4 py-2.5 text-right">
-                          <div className="inline-flex items-center gap-1">
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="app-table w-full text-sm">
+                <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-left text-xs font-medium text-[#64748B]">
+                  <tr>
+                    {cols.no && <th className="px-4 py-3 w-12 text-center">No</th>}
+                    {cols.nis && <th className="px-4 py-3 w-28">NIS</th>}
+                    {cols.nisn && <th className="px-4 py-3 w-32">NISN</th>}
+                    <th className="px-4 py-3 min-w-[200px]">Nama Lengkap</th>
+                    {cols.profil && <th className="px-4 py-3 w-28 text-center">Profil Siswa</th>}
+                    {cols.lp && <th className="px-4 py-3 w-14 text-center">L/P</th>}
+                    {cols.jabatan && <th className="px-4 py-3 min-w-[160px]">Jabatan di Kelas</th>}
+                    {cols.status && <th className="px-4 py-3 w-24">Status</th>}
+                    {cols.aksi && <th className="px-4 py-3 text-right w-24">Aksi</th>}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1F5F9]">
+                  {filteredSiswa.map((s, idx) => {
+                    const jabatan = s.jabatanKelas || 'Anggota';
+                    const isPengurus = jabatan !== 'Anggota';
+                    return (
+                      <tr key={s.id} className="hover:bg-[#ECFEFF]/45 transition-colors">
+                        {cols.no && (
+                          <td className="px-4 py-2.5 text-center font-mono text-xs text-[#64748B] tabular-nums">
+                            {idx + 1}
+                          </td>
+                        )}
+                        {cols.nis && (
+                          <td className="px-4 py-2.5 font-mono text-xs font-semibold text-[#0E7490] tabular-nums whitespace-nowrap">
+                            {s.nis}
+                          </td>
+                        )}
+                        {cols.nisn && (
+                          <td className="px-4 py-2.5 font-mono text-xs text-[#475569] tabular-nums whitespace-nowrap">
+                            {s.nisn || '—'}
+                          </td>
+                        )}
+                        <td className="px-4 py-2.5">
+                          <p className="font-medium text-[#0F172A]">{s.nama}</p>
+                        </td>
+                        {cols.profil && (
+                          <td className="px-4 py-2 text-center">
                             <button
                               type="button"
-                              onClick={() => openEditSiswa(s)}
-                              aria-label={`Edit ${s.nama}`}
-                              className="btn-icon p-1.5 text-[#0891B2] hover:bg-[#ECFEFF] rounded-lg"
+                              onClick={() => setProfileSiswa(s)}
+                              title={`Lihat profil & foto ${s.nama}`}
+                              className="btn-icon inline-flex items-center justify-center rounded-lg focus-visible:outline-[#0D9488] hover:shadow-md"
                             >
-                              <Pencil className="w-4 h-4" />
+                              <StudentPhoto
+                                name={s.nama}
+                                fotoUrl={s.fotoUrl}
+                                fotoMeta={s.fotoMeta}
+                                size="sm"
+                              />
                             </button>
-                            {canDelete && (
+                          </td>
+                        )}
+                        {cols.lp && (
+                          <td className="px-4 py-2.5 text-center text-xs font-semibold text-[#334155]">
+                            {s.jenisKelamin}
+                          </td>
+                        )}
+                        {cols.jabatan && (
+                          <td className="px-4 py-2.5">
+                            <span
+                              className={`text-sm ${
+                                isPengurus ? 'font-semibold text-[#1D4ED8]' : 'text-[#64748B]'
+                              }`}
+                            >
+                              {jabatan}
+                            </span>
+                          </td>
+                        )}
+                        {cols.status && (
+                          <td className="px-4 py-2.5">
+                            <span
+                              className={`text-xs font-semibold ${
+                                s.status === 'Aktif' ? 'text-[#059669]' : 'text-[#64748B]'
+                              }`}
+                            >
+                              {s.status}
+                            </span>
+                          </td>
+                        )}
+                        {cols.aksi && (
+                          <td className="px-4 py-2.5 text-right">
+                            <div className="inline-flex items-center gap-1">
                               <button
                                 type="button"
-                                onClick={() => setDeleteTarget(s)}
-                                aria-label={`Hapus ${s.nama}`}
-                                className="btn-icon p-1.5 text-[#64748B] hover:text-[#E11D48] hover:bg-[#FFF1F2] rounded-lg"
+                                onClick={() => openEditSiswa(s)}
+                                aria-label={`Edit ${s.nama}`}
+                                className="btn-icon p-1.5 text-[#0891B2] hover:bg-[#ECFEFF] rounded-lg"
                               >
-                                <Trash2 className="w-4 h-4" />
+                                <Pencil className="w-4 h-4" />
                               </button>
-                            )}
-                          </div>
-                        </td>
-                      )}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                              {canDelete && (
+                                <button
+                                  type="button"
+                                  onClick={() => setDeleteTarget(s)}
+                                  aria-label={`Hapus ${s.nama}`}
+                                  className="btn-icon p-1.5 text-[#64748B] hover:text-[#E11D48] hover:bg-[#FFF1F2] rounded-lg"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 

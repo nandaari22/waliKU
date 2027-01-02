@@ -16,6 +16,9 @@ import {
   CalendarClock,
   AlertTriangle,
   FileCheck2,
+  CloudUpload,
+  ExternalLink,
+  CheckCircle2,
 } from 'lucide-react';
 import {
   AbsensiRecord,
@@ -44,20 +47,41 @@ import {
 } from '../lib/format';
 import { Modal } from '../components/Modal';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ProofDriveBridgePanel } from '../components/ProofDriveBridgePanel';
+import {
+  ProofDriveBridgeConfig,
+  ProofDriveLogEntry,
+  validateProofBridgeUrl,
+} from '../lib/proofDriveBridge';
 
 interface AbsensiViewProps {
   kelas: Kelas;
   siswaList: Siswa[];
   absensiList: AbsensiRecord[];
-  onSaveAbsensi: (record: AbsensiRecord, isNew: boolean) => void;
+  allAbsensiList?: AbsensiRecord[];
+  onSaveAbsensi: (
+    record: AbsensiRecord,
+    isNew: boolean,
+    uploadedFile?: File | null,
+    sendProofToDrive?: boolean
+  ) => void;
   onDeleteAbsensi: (id: string) => void;
   onPreviewDocument: (record: AbsensiRecord) => void;
   onNotify: (text: string, tone?: 'success' | 'error') => void;
   appearance?: AppearanceSettings;
   canDelete?: boolean;
+  canConfigureProofBridge?: boolean;
+  proofDriveConfig?: ProofDriveBridgeConfig;
+  proofDriveLogs?: ProofDriveLogEntry[];
+  sendingProofIds?: Record<string, boolean>;
+  isSyncingAllProofs?: boolean;
+  onUpdateProofDriveConfig?: (next: ProofDriveBridgeConfig) => void;
+  onSendProofToDrive?: (record: AbsensiRecord) => Promise<boolean>;
+  onSyncAllPendingProofs?: (overrideConfig?: ProofDriveBridgeConfig) => Promise<void>;
+  onClearProofDriveLogs?: () => void;
 }
 
-type AbsensiTab = 'harian' | 'rekap';
+type AbsensiTab = 'harian' | 'rekap' | 'drive-bukti';
 
 const STATUS_OPTIONS: AttendanceStatus[] = ['Sakit', 'Izin', 'Alpha'];
 
@@ -71,12 +95,22 @@ export function AbsensiView({
   kelas,
   siswaList,
   absensiList,
+  allAbsensiList,
   onSaveAbsensi,
   onDeleteAbsensi,
   onPreviewDocument,
   onNotify,
   appearance,
   canDelete = true,
+  canConfigureProofBridge = false,
+  proofDriveConfig,
+  proofDriveLogs = [],
+  sendingProofIds = {},
+  isSyncingAllProofs = false,
+  onUpdateProofDriveConfig,
+  onSendProofToDrive,
+  onSyncAllPendingProofs,
+  onClearProofDriveLogs,
 }: AbsensiViewProps) {
   const cols =
     appearance?.visibleColumns?.absensi ?? DEFAULT_APPEARANCE.visibleColumns.absensi;
@@ -96,6 +130,7 @@ export function AbsensiView({
   const [existingDocMeta, setExistingDocMeta] = useState<BuktiDokumenMeta | undefined>(undefined);
   const [removeExistingDoc, setRemoveExistingDoc] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [sendToDriveOnSave, setSendToDriveOnSave] = useState(true);
   const [dragActive, setDragActive] = useState(false);
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -103,6 +138,10 @@ export function AbsensiView({
   const [deleteTarget, setDeleteTarget] = useState<AbsensiRecord | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const isProofBridgeConfigured = Boolean(
+    proofDriveConfig && validateProofBridgeUrl(proofDriveConfig.bridgeUrl).valid
+  );
 
   const activeStudents = useMemo(
     () =>
@@ -179,6 +218,7 @@ export function AbsensiView({
     setExistingDocMeta(undefined);
     setRemoveExistingDoc(false);
     setSelectedFile(null);
+    setSendToDriveOnSave(proofDriveConfig?.autoUploadOnSave !== false);
     setFormError('');
     setModalOpen(true);
   };
@@ -192,6 +232,12 @@ export function AbsensiView({
     setExistingDocMeta(record.buktiDokumen);
     setRemoveExistingDoc(false);
     setSelectedFile(null);
+    setSendToDriveOnSave(
+      Boolean(
+        proofDriveConfig?.autoUploadOnSave !== false &&
+          !record.buktiDokumen?.driveFileId
+      )
+    );
     setFormError('');
     setModalOpen(true);
   };
@@ -268,7 +314,13 @@ export function AbsensiView({
         updatedAt: nowIso,
       };
 
-      onSaveAbsensi(record, !editingRecord);
+      const shouldSendToDrive =
+        Boolean(docMeta) &&
+        isProofBridgeConfigured &&
+        sendToDriveOnSave &&
+        (Boolean(selectedFile) || !docMeta?.driveFileId);
+
+      onSaveAbsensi(record, !editingRecord, selectedFile, shouldSendToDrive);
       setModalOpen(false);
       // Jump view to the record's month so user immediately sees the saved item
       const recMonth = formTanggal.slice(0, 7);
@@ -328,9 +380,9 @@ export function AbsensiView({
   return (
     <div className="space-y-5">
       {/* Toolbar: Tabs + Month Switcher + Primary Action */}
-      <div className="flex flex-wrap items-center justify-between gap-4 no-print">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 no-print">
         <div
-          className="inline-flex items-center p-1 bg-white border border-[#E2E8F0] shadow-xs rounded-xl gap-0.5"
+          className="flex items-center p-1 bg-white border border-[#E2E8F0] shadow-xs rounded-xl gap-0.5 overflow-x-auto no-scrollbar max-w-full self-start"
           role="tablist"
           aria-label="Tampilan absensi"
         >
@@ -339,7 +391,7 @@ export function AbsensiView({
             role="tab"
             aria-selected={activeTab === 'harian'}
             onClick={() => setActiveTab('harian')}
-            className={`px-4 py-1.5 text-sm font-semibold rounded-lg whitespace-nowrap shrink-0 ${
+            className={`px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg whitespace-nowrap shrink-0 min-h-[40px] ${
               activeTab === 'harian'
                 ? 'bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-white shadow-sm shadow-[#D97706]/25'
                 : 'text-[#475569] hover:text-[#B45309] hover:bg-[#FFFBEB]'
@@ -352,7 +404,7 @@ export function AbsensiView({
             role="tab"
             aria-selected={activeTab === 'rekap'}
             onClick={() => setActiveTab('rekap')}
-            className={`px-4 py-1.5 text-sm font-semibold rounded-lg whitespace-nowrap shrink-0 ${
+            className={`px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg whitespace-nowrap shrink-0 min-h-[40px] ${
               activeTab === 'rekap'
                 ? 'bg-gradient-to-r from-[#3B82F6] to-[#2563EB] text-white shadow-sm shadow-[#2563EB]/25'
                 : 'text-[#475569] hover:text-[#1D4ED8] hover:bg-[#EFF6FF]'
@@ -360,26 +412,42 @@ export function AbsensiView({
           >
             Rekap Bulanan
           </button>
+          {canConfigureProofBridge && proofDriveConfig && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'drive-bukti'}
+              onClick={() => setActiveTab('drive-bukti')}
+              className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg whitespace-nowrap shrink-0 min-h-[40px] ${
+                activeTab === 'drive-bukti'
+                  ? 'bg-gradient-to-r from-[#0D9488] to-[#0F766E] text-white shadow-sm shadow-[#0D9488]/25'
+                  : 'text-[#475569] hover:text-[#0F766E] hover:bg-[#F0FDFA]'
+              }`}
+            >
+              <CloudUpload className="w-3.5 h-3.5" />
+              Bridge Drive Bukti
+            </button>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center bg-white border border-[#CBD5E1] rounded-xl shadow-xs">
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+          <div className="flex-1 sm:flex-initial inline-flex items-center justify-between bg-white border border-[#CBD5E1] rounded-xl shadow-xs">
             <button
               type="button"
               onClick={() => setSelectedMonth((m) => shiftMonthKey(m, -1))}
               aria-label="Bulan sebelumnya"
-              className="btn-icon p-2 text-[#475569] hover:text-[#D97706] hover:bg-[#FFFBEB] rounded-l-xl"
+              className="btn-icon p-2.5 min-w-[42px] min-h-[42px] flex items-center justify-center text-[#475569] hover:text-[#D97706] hover:bg-[#FFFBEB] rounded-l-xl"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="px-3 text-sm font-semibold text-[#0F172A] min-w-[136px] text-center whitespace-nowrap">
+            <span className="px-2 sm:px-3 text-xs sm:text-sm font-semibold text-[#0F172A] sm:min-w-[136px] text-center whitespace-nowrap">
               {formatBulanTahun(selectedMonth)}
             </span>
             <button
               type="button"
               onClick={() => setSelectedMonth((m) => shiftMonthKey(m, 1))}
               aria-label="Bulan berikutnya"
-              className="btn-icon p-2 text-[#475569] hover:text-[#D97706] hover:bg-[#FFFBEB] rounded-r-xl"
+              className="btn-icon p-2.5 min-w-[42px] min-h-[42px] flex items-center justify-center text-[#475569] hover:text-[#D97706] hover:bg-[#FFFBEB] rounded-r-xl"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -388,7 +456,7 @@ export function AbsensiView({
           <button
             type="button"
             onClick={handleExportCsv}
-            className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#1D4ED8] bg-white border border-[#BFDBFE] hover:bg-[#EFF6FF] rounded-xl whitespace-nowrap shrink-0"
+            className="btn-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[42px] text-sm font-medium text-[#1D4ED8] bg-white border border-[#BFDBFE] hover:bg-[#EFF6FF] rounded-xl whitespace-nowrap shrink-0"
           >
             <Download className="w-4 h-4" />
             CSV
@@ -398,7 +466,7 @@ export function AbsensiView({
             <button
               type="button"
               onClick={() => window.print()}
-              className="btn-indigo inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-xl whitespace-nowrap shrink-0"
+              className="btn-indigo w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] text-sm font-semibold rounded-xl whitespace-nowrap shrink-0"
             >
               <Printer className="w-4 h-4" />
               Cetak Rekap
@@ -408,7 +476,7 @@ export function AbsensiView({
               type="button"
               onClick={openAddModal}
               disabled={activeStudents.length === 0}
-              className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold disabled:opacity-50 rounded-xl whitespace-nowrap shrink-0"
+              className="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] text-sm font-semibold disabled:opacity-50 rounded-xl whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               Catat Sakit / Izin / Alpha
@@ -418,7 +486,7 @@ export function AbsensiView({
       </div>
 
       {/* Summary Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 no-print">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print">
         <div className="card-lift bg-gradient-to-br from-[#FFFBEB] to-white border border-[#FDE68A] rounded-2xl p-4 flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-[#B45309]">Sakit</p>
@@ -469,8 +537,8 @@ export function AbsensiView({
       {/* TAB 1: CATAT HARIAN (ONLY Sakit / Izin / Alpha) */}
       {activeTab === 'harian' && (
         <div className="view-enter bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden shadow-sm">
-          <div className="p-4 border-b border-[#E2E8F0] bg-gradient-to-r from-[#FFFBEB]/60 via-white to-[#EFF6FF]/40 flex flex-wrap items-center justify-between gap-3">
-            <div className="relative flex-1 min-w-[220px]">
+          <div className="p-3.5 sm:p-4 border-b border-[#E2E8F0] bg-gradient-to-r from-[#FFFBEB]/60 via-white to-[#EFF6FF]/40 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3">
+            <div className="relative w-full sm:flex-1 sm:min-w-[220px]">
               <Search className="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
@@ -481,14 +549,14 @@ export function AbsensiView({
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center p-0.5 bg-[#F1F5F9] rounded-lg">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+              <div className="flex items-center p-1 bg-[#F1F5F9] rounded-lg overflow-x-auto no-scrollbar max-w-full">
                 {(['ALL', ...STATUS_OPTIONS] as const).map((st) => (
                   <button
                     key={st}
                     type="button"
                     onClick={() => setStatusFilter(st)}
-                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                    className={`px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                       statusFilter === st
                         ? 'bg-white text-[#0F172A] shadow-sm'
                         : 'text-[#64748B] hover:text-[#0F172A]'
@@ -503,7 +571,7 @@ export function AbsensiView({
                 value={docFilter}
                 onChange={(e) => setDocFilter(e.target.value as 'ALL' | 'WITH_DOC' | 'NO_DOC')}
                 aria-label="Filter bukti dokumen"
-                className="px-3 py-1.5 text-xs bg-white border border-[#CBD5E1] rounded-lg text-[#334155]"
+                className="w-full sm:w-auto px-3 py-1.5 text-xs bg-white border border-[#CBD5E1] rounded-lg text-[#334155]"
               >
                 <option value="ALL">Semua Bukti</option>
                 <option value="WITH_DOC">Ada Bukti</option>
@@ -532,8 +600,129 @@ export function AbsensiView({
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="app-table w-full text-sm">
+            <>
+              {/* Mobile Card List (Catat Harian) */}
+              <div className="md:hidden divide-y divide-[#F1F5F9]">
+                {filteredRecords.map((record) => {
+                  const siswa = studentMap.get(record.siswaId);
+                  return (
+                    <div key={record.id} className="p-3.5 space-y-2.5">
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-[#0F172A] truncate">
+                            {siswa?.nama ?? 'Siswa tidak ditemukan'}
+                          </p>
+                          <p className="text-xs text-[#64748B] font-mono tabular-nums mt-0.5">
+                            {siswa?.nis ?? '—'}
+                            {cols.tanggal ? ` · ${formatTanggal(record.tanggal)}` : ''}
+                          </p>
+                        </div>
+                        {cols.status && (
+                          <span className={`text-xs font-bold shrink-0 px-2 py-0.5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] ${getStatusTextClass(record.status)}`}>
+                            {record.status}
+                          </span>
+                        )}
+                      </div>
+
+                      {cols.keterangan && record.keterangan && (
+                        <p className="text-xs text-[#475569] bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 py-2 leading-relaxed">
+                          {record.keterangan}
+                        </p>
+                      )}
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        {cols.bukti ? (
+                          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                            {record.buktiDokumen ? (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => onPreviewDocument(record)}
+                                  className="btn-secondary inline-flex items-center gap-1.5 max-w-[165px] px-2.5 py-1.5 min-h-[38px] text-xs font-semibold text-[#0F766E] bg-[#CCFBF1]/70 border border-[#99F6E4] rounded-lg"
+                                >
+                                  <Paperclip className="w-3.5 h-3.5 shrink-0" />
+                                  <span className="truncate">{record.buktiDokumen.fileName}</span>
+                                </button>
+                                {record.buktiDokumen.driveFileId ? (
+                                  record.buktiDokumen.driveFileUrl ? (
+                                    <a
+                                      href={record.buktiDokumen.driveFileUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[38px] text-xs font-semibold text-[#059669] bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg whitespace-nowrap shrink-0"
+                                    >
+                                      <CheckCircle2 className="w-3.5 h-3.5" />
+                                      Drive
+                                    </a>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[38px] text-xs font-semibold text-[#059669] bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg whitespace-nowrap shrink-0">
+                                      <CheckCircle2 className="w-3.5 h-3.5" />
+                                      Drive
+                                    </span>
+                                  )
+                                ) : (
+                                  onSendProofToDrive && (
+                                    <button
+                                      type="button"
+                                      disabled={Boolean(sendingProofIds[record.id])}
+                                      onClick={() => {
+                                        if (!isProofBridgeConfigured && canConfigureProofBridge) {
+                                          setActiveTab('drive-bukti');
+                                          onNotify('Atur URL Bridge Apps Script khusus bukti terlebih dahulu.', 'error');
+                                          return;
+                                        }
+                                        void onSendProofToDrive(record);
+                                      }}
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[38px] text-xs font-semibold text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg disabled:opacity-50 whitespace-nowrap shrink-0"
+                                    >
+                                      <CloudUpload className="w-3.5 h-3.5" />
+                                      {sendingProofIds[record.id] ? 'Mengirim...' : 'Kirim Drive'}
+                                    </button>
+                                  )
+                                )}
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => openEditModal(record)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[38px] text-xs font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] rounded-lg whitespace-nowrap"
+                              >
+                                + Unggah bukti
+                              </button>
+                            )}
+                          </div>
+                        ) : <span />}
+
+                        {cols.aksi && (
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(record)}
+                              aria-label="Edit absensi"
+                              className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] text-[#D97706] bg-[#FFFBEB] border border-[#FDE68A] rounded-lg"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                            {canDelete && (
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget(record)}
+                                aria-label="Hapus absensi"
+                                className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] text-[#E11D48] bg-[#FFF1F2] border border-[#FECDD3] rounded-lg"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto">
+                <table className="app-table w-full text-sm">
                 <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-left text-xs font-medium text-[#64748B]">
                   <tr>
                     {cols.tanggal && <th className="px-4 py-3 w-36">Tanggal</th>}
@@ -577,15 +766,60 @@ export function AbsensiView({
                         {cols.bukti && (
                           <td className="px-4 py-3">
                             {record.buktiDokumen ? (
-                              <button
-                                type="button"
-                                onClick={() => onPreviewDocument(record)}
-                                className="btn-secondary inline-flex items-center gap-1.5 max-w-[180px] px-2.5 py-1.5 text-xs font-semibold text-[#0F766E] bg-[#CCFBF1]/70 border border-[#99F6E4] hover:bg-[#99F6E4]/70 rounded-lg"
-                                title={record.buktiDokumen.fileName}
-                              >
-                                <Paperclip className="w-3.5 h-3.5 shrink-0" />
-                                <span className="truncate">{record.buktiDokumen.fileName}</span>
-                              </button>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => onPreviewDocument(record)}
+                                  className="btn-secondary inline-flex items-center gap-1.5 max-w-[170px] px-2.5 py-1.5 text-xs font-semibold text-[#0F766E] bg-[#CCFBF1]/70 border border-[#99F6E4] hover:bg-[#99F6E4]/70 rounded-lg"
+                                  title={record.buktiDokumen.fileName}
+                                >
+                                  <Paperclip className="w-3.5 h-3.5 shrink-0" />
+                                  <span className="truncate">{record.buktiDokumen.fileName}</span>
+                                </button>
+                                {record.buktiDokumen.driveFileId ? (
+                                  record.buktiDokumen.driveFileUrl ? (
+                                    <a
+                                      href={record.buktiDokumen.driveFileUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      title="Sudah terkirim ke Google Drive"
+                                      className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-[#059669] bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg hover:bg-[#D1FAE5] whitespace-nowrap shrink-0"
+                                    >
+                                      <CheckCircle2 className="w-3 h-3" />
+                                      Drive
+                                      <ExternalLink className="w-2.5 h-2.5" />
+                                    </a>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-[#059669] bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg whitespace-nowrap shrink-0">
+                                      <CheckCircle2 className="w-3 h-3" />
+                                      Drive
+                                    </span>
+                                  )
+                                ) : (
+                                  onSendProofToDrive && (
+                                    <button
+                                      type="button"
+                                      disabled={Boolean(sendingProofIds[record.id])}
+                                      onClick={() => {
+                                        if (!isProofBridgeConfigured && canConfigureProofBridge) {
+                                          setActiveTab('drive-bukti');
+                                          onNotify(
+                                            'Atur URL Bridge Apps Script khusus bukti terlebih dahulu.',
+                                            'error'
+                                          );
+                                          return;
+                                        }
+                                        void onSendProofToDrive(record);
+                                      }}
+                                      title="Kirim file bukti ini ke Google Drive"
+                                      className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] hover:bg-[#DBEAFE] rounded-lg disabled:opacity-50 whitespace-nowrap shrink-0"
+                                    >
+                                      <CloudUpload className="w-3 h-3" />
+                                      {sendingProofIds[record.id] ? 'Mengirim...' : 'Kirim Drive'}
+                                    </button>
+                                  )
+                                )}
+                              </div>
                             ) : (
                               <button
                                 type="button"
@@ -627,22 +861,23 @@ export function AbsensiView({
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
       )}
 
       {/* TAB 2: REKAP BULANAN (PRINT-READY) */}
       {activeTab === 'rekap' && (
-        <div className="view-enter bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 space-y-5 shadow-sm print-reset">
-          <div className="pb-4 border-b border-[#0F172A]/20 flex flex-wrap items-start justify-between gap-4">
+        <div className="view-enter bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-8 space-y-5 shadow-sm print-reset">
+          <div className="pb-4 border-b border-[#0F172A]/20 flex flex-wrap items-start justify-between gap-3 sm:gap-4">
             <div>
               <p className="text-xs font-medium text-[#64748B]">
                 {kelas.namaSekolah || 'Sekolah'} · Kelas {kelas.namaKelas}
               </p>
-              <h2 className="mt-1 text-xl font-bold text-[#0F172A]">
+              <h2 className="mt-1 text-lg sm:text-xl font-bold text-[#0F172A]">
                 Rekap Ketidakhadiran — {formatBulanTahun(selectedMonth)}
               </h2>
-              <p className="mt-0.5 text-sm text-[#475569]">
+              <p className="mt-0.5 text-xs sm:text-sm text-[#475569]">
                 Wali Kelas: {kelas.namaWaliKelas} · TA {kelas.tahunAjaran} ({kelas.semester})
               </p>
             </div>
@@ -653,7 +888,45 @@ export function AbsensiView({
             </div>
           </div>
 
-          <div className="overflow-x-auto border border-[#E2E8F0] rounded-lg">
+          {/* Mobile Recap Card List */}
+          <div className="md:hidden divide-y divide-[#F1F5F9] border border-[#E2E8F0] rounded-xl overflow-hidden no-print">
+            {recapByStudent.map((row, idx) => (
+              <div key={row.siswa.id} className="p-3.5 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[#0F172A] truncate">
+                      <span className="font-mono text-xs text-[#64748B] mr-1.5">{idx + 1}.</span>
+                      {row.siswa.nama}
+                    </p>
+                    <p className="text-[11px] font-mono text-[#64748B] tabular-nums">{row.siswa.nis}</p>
+                  </div>
+                  <span className="text-[11px] font-mono text-[#64748B] tabular-nums shrink-0">
+                    Bukti: {row.total > 0 ? `${row.bukti}/${row.total}` : '—'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-4 gap-1.5 text-center">
+                  <div className="rounded-lg bg-[#FFFBEB] py-1.5 px-1">
+                    <p className="text-[10px] font-semibold text-[#B45309]">Sakit</p>
+                    <p className="font-mono text-xs font-bold text-[#92400E] tabular-nums">{row.sakit}</p>
+                  </div>
+                  <div className="rounded-lg bg-[#EFF6FF] py-1.5 px-1">
+                    <p className="text-[10px] font-semibold text-[#1D4ED8]">Izin</p>
+                    <p className="font-mono text-xs font-bold text-[#1E40AF] tabular-nums">{row.izin}</p>
+                  </div>
+                  <div className="rounded-lg bg-[#FFF1F2] py-1.5 px-1">
+                    <p className="text-[10px] font-semibold text-[#BE123C]">Alpha</p>
+                    <p className="font-mono text-xs font-bold text-[#9F1239] tabular-nums">{row.alpha}</p>
+                  </div>
+                  <div className="rounded-lg bg-[#F1F5F9] py-1.5 px-1">
+                    <p className="text-[10px] font-semibold text-[#475569]">Total</p>
+                    <p className="font-mono text-xs font-bold text-[#0F172A] tabular-nums">{row.total}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto border border-[#E2E8F0] rounded-lg">
             <table className="w-full text-sm">
               <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-left text-xs font-medium text-[#64748B]">
                 <tr>
@@ -711,6 +984,27 @@ export function AbsensiView({
           </div>
         </div>
       )}
+
+      {/* TAB 3: BRIDGE DRIVE BUKTI SURAT / FOTO ABSENSI (ADMIN ONLY) */}
+      {canConfigureProofBridge &&
+        activeTab === 'drive-bukti' &&
+        proofDriveConfig &&
+        onUpdateProofDriveConfig &&
+        onSyncAllPendingProofs &&
+        onClearProofDriveLogs && (
+          <div className="view-enter">
+            <ProofDriveBridgePanel
+              absensiList={allAbsensiList ?? absensiList}
+              config={proofDriveConfig}
+              logs={proofDriveLogs}
+              isSyncingAll={isSyncingAllProofs}
+              onUpdateConfig={onUpdateProofDriveConfig}
+              onSyncAllPending={onSyncAllPendingProofs}
+              onClearLogs={onClearProofDriveLogs}
+              onNotify={onNotify}
+            />
+          </div>
+        )}
 
       {/* Modal Tambah / Edit Absensi + Upload Bukti Dokumen */}
       <Modal
@@ -891,7 +1185,8 @@ export function AbsensiView({
                       {existingDocMeta.fileName}
                     </p>
                     <p className="text-[11px] text-[#64748B] tabular-nums">
-                      {formatFileSize(existingDocMeta.size)} · Terlampir
+                      {formatFileSize(existingDocMeta.size)} ·{' '}
+                      {existingDocMeta.driveFileId ? 'Sudah tersimpan di Drive' : 'Terlampir lokal'}
                     </p>
                   </div>
                 </div>
@@ -906,6 +1201,22 @@ export function AbsensiView({
                 )}
               </div>
             )}
+
+            {(selectedFile || (existingDocMeta && !removeExistingDoc && !existingDocMeta.driveFileId)) &&
+              isProofBridgeConfigured && (
+                <label className="mt-2.5 flex items-start gap-2.5 px-3 py-2.5 rounded-lg bg-[#F0FDFA] border border-[#99F6E4] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={sendToDriveOnSave}
+                    onChange={(e) => setSendToDriveOnSave(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 rounded accent-[#0D9488] shrink-0"
+                  />
+                  <span className="text-xs text-[#0F766E]">
+                    Kirim bukti surat / foto ini otomatis ke folder Google Drive (
+                    <code className="font-mono">{proofDriveConfig?.folderId}</code>) setelah disimpan
+                  </span>
+                </label>
+              )}
           </div>
         </form>
       </Modal>

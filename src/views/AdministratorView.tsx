@@ -315,7 +315,7 @@ export function AdministratorView({
               type="button"
               disabled={savingLogo === 'school'}
               onClick={() => schoolLogoInputRef.current?.click()}
-              className="btn-secondary flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] hover:bg-[#DBEAFE] disabled:opacity-60 whitespace-nowrap"
+              className="btn-secondary flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[42px] text-xs font-semibold text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] hover:bg-[#DBEAFE] disabled:opacity-60 whitespace-nowrap"
             >
               <Upload className="w-3.5 h-3.5" />
               {savingLogo === 'school'
@@ -330,9 +330,9 @@ export function AdministratorView({
                 disabled={savingLogo === 'school'}
                 onClick={() => handleRemoveLogo('school')}
                 aria-label="Hapus logo sekolah"
-                className="btn-icon p-2 text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] hover:bg-[#FEE2E2] rounded-xl shrink-0 disabled:opacity-60"
+                className="btn-icon p-2 min-w-[42px] min-h-[42px] flex items-center justify-center text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] hover:bg-[#FEE2E2] rounded-xl shrink-0 disabled:opacity-60"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="w-4 h-4" />
               </button>
             )}
           </div>
@@ -376,7 +376,7 @@ export function AdministratorView({
               type="button"
               disabled={savingLogo === 'website'}
               onClick={() => websiteLogoInputRef.current?.click()}
-              className="btn-secondary flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0E7490] bg-[#ECFEFF] border border-[#A5F3FC] hover:bg-[#CFFAFE] disabled:opacity-60 whitespace-nowrap"
+              className="btn-secondary flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[42px] text-xs font-semibold text-[#0E7490] bg-[#ECFEFF] border border-[#A5F3FC] hover:bg-[#CFFAFE] disabled:opacity-60 whitespace-nowrap"
             >
               <Upload className="w-3.5 h-3.5" />
               {savingLogo === 'website'
@@ -391,9 +391,9 @@ export function AdministratorView({
                 disabled={savingLogo === 'website'}
                 onClick={() => handleRemoveLogo('website')}
                 aria-label="Hapus logo website"
-                className="btn-icon p-2 text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] hover:bg-[#FEE2E2] rounded-xl shrink-0 disabled:opacity-60"
+                className="btn-icon p-2 min-w-[42px] min-h-[42px] flex items-center justify-center text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] hover:bg-[#FEE2E2] rounded-xl shrink-0 disabled:opacity-60"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="w-4 h-4" />
               </button>
             )}
           </div>
@@ -421,12 +421,12 @@ export function AdministratorView({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
               <select
                 aria-label="Filter status akun siswa"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as AccountStatusFilter)}
-                className="px-3 py-2 text-sm border border-[#CBD5E1] rounded-xl bg-white text-[#334155]"
+                className="w-full sm:w-auto px-3 py-2 text-sm border border-[#CBD5E1] rounded-xl bg-white text-[#334155]"
               >
                 <option value="ALL">Semua Status</option>
                 <option value="INACTIVE">Belum Aktivasi</option>
@@ -478,7 +478,80 @@ export function AdministratorView({
             Tidak ada data siswa yang cocok dengan filter atau pencarian.
           </div>
         ) : (
-          <div className="overflow-x-auto max-h-[460px] overflow-y-auto">
+          <>
+          {/* Mobile Student Accounts Card List */}
+          <div className="md:hidden divide-y divide-[#F1F5F9]">
+            <div className="px-4 py-2.5 bg-[#F8FAFC] flex items-center justify-between gap-2">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#334155] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={allFilteredSelected}
+                  onChange={toggleSelectAllFiltered}
+                  className="w-5 h-5 rounded accent-[#2563EB] cursor-pointer"
+                />
+                Pilih Semua ({filteredSiswa.length})
+              </label>
+              <span className="text-[11px] font-mono text-[#64748B] tabular-nums">
+                {activeAccountCount} Aktif
+              </span>
+            </div>
+            {filteredSiswa.map((s) => {
+              const isActive = activatedIds.has(s.id);
+              const isSelected = selectedIds.has(s.id);
+              return (
+                <div key={s.id} className="p-3.5 flex items-center justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <input
+                      type="checkbox"
+                      aria-label={`Pilih ${s.nama}`}
+                      checked={isSelected}
+                      onChange={() => toggleSelectOne(s.id)}
+                      className="mt-0.5 w-5 h-5 rounded accent-[#2563EB] cursor-pointer shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[#0F172A] truncate">{s.nama}</p>
+                      <p className="text-xs font-mono text-[#64748B] tabular-nums mt-0.5">
+                        {s.nis} · {kelasNameMap.get(s.kelasId) || '—'}
+                      </p>
+                      <p className="mt-1 text-xs font-semibold">
+                        {isActive ? (
+                          <span className="inline-flex items-center gap-1 text-[#059669]">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Sudah Aktif
+                          </span>
+                        ) : (
+                          <span className="text-[#64748B]">Belum Aktivasi</span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="shrink-0">
+                    {isActive ? (
+                      <button
+                        type="button"
+                        onClick={() => setResetTarget(s)}
+                        className="btn-secondary inline-flex items-center gap-1 px-3 py-2 min-h-[40px] text-xs font-semibold text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-xl whitespace-nowrap"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        Reset
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => openActivateModal([s])}
+                        className="btn-emerald inline-flex items-center gap-1 px-3 py-2 min-h-[40px] text-xs font-semibold rounded-xl whitespace-nowrap"
+                      >
+                        <UserCheck className="w-3.5 h-3.5" />
+                        Aktifkan
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto max-h-[460px] overflow-y-auto">
             <table className="app-table w-full text-sm">
               <thead className="sticky top-0 z-10 border-b text-left text-xs font-semibold">
                 <tr>
@@ -563,6 +636,7 @@ export function AdministratorView({
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
 

@@ -18,6 +18,8 @@ import {
   Heart,
   Bell,
   RefreshCw,
+  Move,
+  Zap,
 } from 'lucide-react';
 import { SubMenuCustomizer } from '../components/SubMenuCustomizer';
 import {
@@ -124,6 +126,80 @@ const TABLE_COLOR_FIELDS: Array<{
   { key: 'tableRowHoverBg', label: 'Sorot Baris (Hover)', desc: 'Warna saat kursor menyentuh baris' },
   { key: 'tableBorderColor', label: 'Garis Pemisah', desc: 'Warna garis batas antar baris' },
   { key: 'tableTextColor', label: 'Teks Isi Tabel', desc: 'Warna utama tulisan isi data' },
+];
+
+const ICON_ANIM_OPTIONS: Array<{
+  id: IconAnimMode;
+  label: string;
+  idleDesc: string;
+  touchDesc: string;
+  icon: typeof Star;
+  demoClass: string;
+}> = [
+  {
+    id: 'none',
+    label: 'Diam / Berhenti',
+    idleDesc: 'Icon tenang tanpa bergerak',
+    touchDesc: 'Icon berhenti saat disentuh',
+    icon: Star,
+    demoClass: '',
+  },
+  {
+    id: 'float',
+    label: 'Mengambang',
+    idleDesc: 'Melayang naik-turun lembut',
+    touchDesc: 'Melayang halus saat disentuh',
+    icon: Sparkles,
+    demoClass: 'icon-demo-float',
+  },
+  {
+    id: 'pulse',
+    label: 'Denyut Halus',
+    idleDesc: 'Membesar-mengecil perlahan',
+    touchDesc: 'Berdenyut lembut saat disentuh',
+    icon: Heart,
+    demoClass: 'icon-demo-pulse',
+  },
+  {
+    id: 'bounce',
+    label: 'Memantul',
+    idleDesc: 'Pantulan ringan ceria',
+    touchDesc: 'Memantul cepat saat disentuh',
+    icon: Bell,
+    demoClass: 'icon-demo-bounce',
+  },
+  {
+    id: 'wiggle',
+    label: 'Bergoyang',
+    idleDesc: 'Goyangan ke kiri dan kanan',
+    touchDesc: 'Bergoyang lincah saat disentuh',
+    icon: Wand2,
+    demoClass: 'icon-demo-wiggle',
+  },
+  {
+    id: 'swing',
+    label: 'Berayun',
+    idleDesc: 'Ayunan bandul menyamping',
+    touchDesc: 'Berayun gesit saat disentuh',
+    icon: Move,
+    demoClass: 'icon-demo-swing',
+  },
+  {
+    id: 'pop',
+    label: 'Pop Muncul',
+    idleDesc: 'Membesar ritmis menonjol',
+    touchDesc: 'Membesar tegas saat disentuh',
+    icon: Zap,
+    demoClass: 'icon-demo-pop',
+  },
+  {
+    id: 'spin',
+    label: 'Putar Halus',
+    idleDesc: 'Berputar pelan memutar',
+    touchDesc: 'Berputar cepat saat disentuh',
+    icon: RefreshCw,
+    demoClass: 'icon-demo-spin',
+  },
 ];
 
 export function SetingTampilanView({
@@ -286,22 +362,22 @@ export function SetingTampilanView({
   const hBarRadius = getBarRadius(draft.barCornerStyle, true);
 
   return (
-    <div className={`space-y-5 ${isDirty ? 'pb-20' : ''}`}>
+    <div className={`space-y-5 ${isDirty ? 'pb-32 lg:pb-20' : ''}`}>
       {/* Header Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
           <h2 className="text-lg font-bold text-[#0F172A]">Seting Tampilan</h2>
-          <p className="text-sm text-[#64748B]">
+          <p className="text-xs sm:text-sm text-[#64748B]">
             {isDirty
               ? 'Ada perubahan belum disimpan · Klik Simpan Pengaturan agar perubahan permanen'
               : 'Atur warna, animasi warna/tombol/icon, statistik, background, tampilan sub menu, dan warna tabel'}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={onReset}
-            className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#475569] bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] whitespace-nowrap shrink-0"
+            className="btn-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[42px] text-xs sm:text-sm font-medium text-[#475569] bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] whitespace-nowrap shrink-0"
           >
             <RotateCcw className="w-4 h-4" />
             Reset Default
@@ -310,7 +386,7 @@ export function SetingTampilanView({
             <button
               type="button"
               onClick={handleCancel}
-              className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#475569] bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] whitespace-nowrap shrink-0"
+              className="btn-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[42px] text-xs sm:text-sm font-medium text-[#475569] bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] whitespace-nowrap shrink-0"
             >
               <Undo2 className="w-4 h-4" />
               Batal
@@ -320,7 +396,7 @@ export function SetingTampilanView({
             type="button"
             disabled={!isDirty}
             onClick={() => onSave(draft)}
-            className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+            className="btn-primary flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[42px] text-xs sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
           >
             <Save className="w-4 h-4" />
             Simpan Pengaturan
@@ -330,7 +406,7 @@ export function SetingTampilanView({
 
       {/* Sub-Menu Tabs */}
       <div
-        className="flex flex-wrap items-center gap-1.5 p-1.5 bg-white/90 border border-[#E2E8F0] rounded-2xl shadow-xs"
+        className="flex items-center gap-1.5 p-1.5 bg-white/90 border border-[#E2E8F0] rounded-2xl shadow-xs overflow-x-auto no-scrollbar max-w-full"
         role="tablist"
         aria-label="Kategori seting tampilan"
       >
@@ -343,7 +419,7 @@ export function SetingTampilanView({
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(key)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-xl whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap shrink-0 ${
                 isActive
                   ? 'btn-primary shadow-sm'
                   : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F5F9]'
@@ -749,46 +825,94 @@ export function SetingTampilanView({
       {activeTab === 'animasi-icon' && (
         <div className="view-enter bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-6 shadow-sm">
           <div>
-            <h3 className="text-base font-semibold text-[#0F172A]">Pengaturan Animasi Icon</h3>
+            <h3 className="text-base font-semibold text-[#0F172A]">Pengaturan Animasi Icon Bergerak</h3>
             <p className="text-xs text-[#64748B] mt-0.5">
-              Pilih gaya gerak untuk icon pada menu navigasi, tombol aksi, tab, dan kartu ringkasan
+              Atur gerakan icon secara terpisah saat blok berhenti (diam) maupun saat disentuh, lengkap dengan warna-warni icon
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-            {(
-              [
-                ['none', 'Diam', 'Icon statis tanpa gerakan', Star, ''],
-                ['float', 'Mengambang', 'Melayang naik-turun lembut', Sparkles, 'icon-demo-float'],
-                ['pulse', 'Denyut Halus', 'Membesar-mengecil perlahan', Heart, 'icon-demo-pulse'],
-                ['bounce', 'Memantul', 'Pantulan ringan ceria', Bell, 'icon-demo-bounce'],
-                ['wiggle', 'Bergoyang', 'Goyangan ke kiri dan kanan', Wand2, 'icon-demo-wiggle'],
-                ['spin', 'Putar Halus', 'Berputar pelan memutar', RefreshCw, 'icon-demo-spin'],
-              ] as Array<[IconAnimMode, string, string, typeof Star, string]>
-            ).map(([id, label, desc, DemoIcon, demoClass]) => {
-              const selected = draft.iconAnim === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => patch('iconAnim', id)}
-                  className={`card-lift text-left p-4 rounded-xl border ${
-                    selected
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)]'
-                      : 'border-[#E2E8F0] bg-white hover:border-[#CBD5E1]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="w-9 h-9 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center text-[var(--accent-primary)] shadow-xs">
-                      <DemoIcon className={`w-4 h-4 ${demoClass}`} />
-                    </span>
-                    {selected && <Check className="w-4 h-4 text-[var(--accent-primary)] shrink-0" />}
-                  </div>
-                  <p className="text-sm font-semibold text-[#0F172A]">{label}</p>
-                  <p className="text-xs text-[#64748B] mt-0.5">{desc}</p>
-                </button>
-              );
-            })}
+          {/* 1. Animasi Saat Blok Berhenti (Idle) */}
+          <div className="space-y-3">
+            <div>
+              <h4 className="text-sm font-semibold text-[#0F172A]">Animasi Saat Blok Berhenti</h4>
+              <p className="text-xs text-[#64748B] mt-0.5">
+                Gerakan icon ketika menu, tombol, atau kartu blok sedang diam (tidak disentuh)
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {ICON_ANIM_OPTIONS.map(({ id, label, idleDesc, icon: DemoIcon, demoClass }) => {
+                const selected = draft.iconIdleAnim === id;
+                return (
+                  <button
+                    key={`idle-${id}`}
+                    type="button"
+                    onClick={() =>
+                      updateDraft({
+                        ...draft,
+                        iconIdleAnim: id,
+                        iconAnim: id !== 'none' ? id : draft.iconTouchAnim,
+                      })
+                    }
+                    className={`card-lift text-left p-4 rounded-xl border ${
+                      selected
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)]'
+                        : 'border-[#E2E8F0] bg-white hover:border-[#CBD5E1]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="w-9 h-9 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center text-[var(--accent-primary)] shadow-xs">
+                        <DemoIcon className={`w-4 h-4 icon-demo ${demoClass}`} />
+                      </span>
+                      {selected && <Check className="w-4 h-4 text-[var(--accent-primary)] shrink-0" />}
+                    </div>
+                    <p className="text-sm font-semibold text-[#0F172A]">{label}</p>
+                    <p className="text-xs text-[#64748B] mt-0.5">{idleDesc}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 2. Animasi Saat Disentuh (Hover / Tap) */}
+          <div className="pt-4 border-t border-[#F1F5F9] space-y-3">
+            <div>
+              <h4 className="text-sm font-semibold text-[#0F172A]">Animasi Saat Disentuh</h4>
+              <p className="text-xs text-[#64748B] mt-0.5">
+                Gerakan icon ketika kursor diarahkan atau tombol/kartu disentuh
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {ICON_ANIM_OPTIONS.map(({ id, label, touchDesc, icon: DemoIcon, demoClass }) => {
+                const selected = draft.iconTouchAnim === id;
+                return (
+                  <button
+                    key={`touch-${id}`}
+                    type="button"
+                    onClick={() =>
+                      updateDraft({
+                        ...draft,
+                        iconTouchAnim: id,
+                        iconAnim: id !== 'none' ? id : draft.iconIdleAnim,
+                      })
+                    }
+                    className={`card-lift text-left p-4 rounded-xl border ${
+                      selected
+                        ? 'border-[var(--accent-secondary)] bg-[var(--accent-secondary-soft)]'
+                        : 'border-[#E2E8F0] bg-white hover:border-[#CBD5E1]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="w-9 h-9 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center text-[var(--accent-secondary)] shadow-xs">
+                        <DemoIcon className={`w-4 h-4 icon-demo ${demoClass}`} />
+                      </span>
+                      {selected && <Check className="w-4 h-4 text-[var(--accent-secondary)] shrink-0" />}
+                    </div>
+                    <p className="text-sm font-semibold text-[#0F172A]">{label}</p>
+                    <p className="text-xs text-[#64748B] mt-0.5">{touchDesc}</p>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="pt-4 border-t border-[#F1F5F9]">
@@ -860,7 +984,7 @@ export function SetingTampilanView({
                     <div className="flex items-center justify-between gap-2 mb-3">
                       <span className="w-9 h-9 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center shadow-xs">
                         <Sparkles
-                          className={`w-4 h-4 ${
+                          className={`w-4 h-4 icon-demo ${
                             demoColorClass || 'text-[#64748B]'
                           }`}
                         />
@@ -882,11 +1006,11 @@ export function SetingTampilanView({
           </div>
 
           <div className="pt-4 border-t border-[#F1F5F9]">
-            <h4 className="text-sm font-semibold text-[#0F172A] mb-3">Kapan Animasi Aktif?</h4>
+            <h4 className="text-sm font-semibold text-[#0F172A] mb-3">Kapan Warna-warni Icon Aktif?</h4>
             <div className="inline-flex flex-wrap gap-2">
               {(
                 [
-                  ['hover', 'Saat Diarahkan (Hover)'],
+                  ['hover', 'Saat Disentuh'],
                   ['always', 'Berjalan Terus'],
                 ] as Array<[IconAnimTrigger, string]>
               ).map(([id, label]) => (
@@ -911,49 +1035,58 @@ export function SetingTampilanView({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-semibold text-[#0F172A]">Uji Coba Animasi Icon</p>
               <span className="text-xs text-[#64748B]">
-                {draft.iconAnim === 'none' && draft.iconColorMode === 'default'
-                  ? 'Animasi gerak dan warna icon dimatikan'
-                  : draft.iconAnimTrigger === 'hover'
-                    ? 'Arahkan kursor ke tombol untuk melihat gerakan & warna'
-                    : 'Gerakan & warna icon berjalan terus di seluruh aplikasi'}
+                Diam/Berhenti: <strong>{ICON_ANIM_OPTIONS.find((o) => o.id === draft.iconIdleAnim)?.label}</strong>
+                {' · '}
+                Saat Disentuh: <strong>{ICON_ANIM_OPTIONS.find((o) => o.id === draft.iconTouchAnim)?.label}</strong>
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                className="btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold"
-              >
-                <Sparkles className="w-4 h-4" />
-                Menu Utama
-              </button>
-              <button
-                type="button"
-                className="btn-indigo inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold"
-              >
-                <Bell className="w-4 h-4" />
-                Notifikasi
-              </button>
-              <button
-                type="button"
-                className="btn-emerald inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold"
-              >
-                <Save className="w-4 h-4" />
-                Simpan
-              </button>
-              <button
-                type="button"
-                className="btn-rose inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold"
-              >
-                <Heart className="w-4 h-4" />
-                Favorit
-              </button>
-              <button
-                type="button"
-                className="btn-secondary inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-white border border-[#CBD5E1] text-[#334155]"
-              >
-                <RefreshCw className="w-4 h-4" />
-                Segarkan
-              </button>
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <div className="md:col-span-8 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  className="btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold whitespace-nowrap shrink-0"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  Menu Utama
+                </button>
+                <button
+                  type="button"
+                  className="btn-indigo inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold whitespace-nowrap shrink-0"
+                >
+                  <Bell className="w-4 h-4" />
+                  Notifikasi
+                </button>
+                <button
+                  type="button"
+                  className="btn-emerald inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold whitespace-nowrap shrink-0"
+                >
+                  <Save className="w-4 h-4" />
+                  Simpan
+                </button>
+                <button
+                  type="button"
+                  className="btn-rose inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold whitespace-nowrap shrink-0"
+                >
+                  <Heart className="w-4 h-4" />
+                  Favorit
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-white border border-[#CBD5E1] text-[#334155] whitespace-nowrap shrink-0"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  Segarkan
+                </button>
+              </div>
+              <div className="md:col-span-4 theme-kpi-card card-lift bg-white border border-[#E2E8F0] rounded-xl p-3.5 flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold text-[#0F172A]">Contoh Blok Kartu</p>
+                  <p className="text-[11px] text-[#64748B]">Sentuh / arahkan kursor</p>
+                </div>
+                <span className="w-9 h-9 rounded-lg bg-[#ECFEFF] text-[#0891B2] flex items-center justify-center shrink-0">
+                  <Wand2 className="w-4 h-4" />
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -2039,23 +2172,23 @@ export function SetingTampilanView({
 
       {/* Sticky Bottom Save Bar when Dirty */}
       {isDirty && (
-        <div className="fixed bottom-4 right-4 left-4 lg:left-[284px] z-20 flex justify-center pointer-events-none no-print">
-          <div className="pointer-events-auto modal-enter flex flex-wrap items-center justify-between gap-4 px-5 py-3 bg-[#0F172A] text-white rounded-2xl shadow-xl border border-white/10 max-w-2xl w-full">
-            <span className="text-sm font-medium">
+        <div className="fixed bottom-[74px] lg:bottom-4 right-3 left-3 lg:left-[284px] z-20 flex justify-center pointer-events-none no-print">
+          <div className="pointer-events-auto modal-enter flex flex-wrap items-center justify-between gap-3 sm:gap-4 px-4 sm:px-5 py-3 bg-[#0F172A] text-white rounded-2xl shadow-xl border border-white/10 max-w-2xl w-full">
+            <span className="text-xs sm:text-sm font-medium">
               Perubahan tampilan belum disimpan
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 ml-auto">
               <button
                 type="button"
                 onClick={handleCancel}
-                className="btn-secondary px-3.5 py-1.5 text-xs font-semibold text-white/85 bg-white/10 border border-white/15 hover:bg-white/20 rounded-xl whitespace-nowrap"
+                className="btn-secondary px-3.5 py-2 min-h-[40px] text-xs font-semibold text-white/85 bg-white/10 border border-white/15 hover:bg-white/20 rounded-xl whitespace-nowrap"
               >
                 Batal
               </button>
               <button
                 type="button"
                 onClick={() => onSave(draft)}
-                className="btn-primary inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold whitespace-nowrap"
+                className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] text-xs font-semibold whitespace-nowrap"
               >
                 <Save className="w-3.5 h-3.5" />
                 Simpan Pengaturan

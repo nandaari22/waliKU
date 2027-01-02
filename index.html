@@ -16,6 +16,21 @@
   <body class="bg-[#F7F8FA] text-[#0F172A] antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      window.setTimeout(function () {
+        if (window.__WALIKU_REACT_BOOTED__) return;
+        fetch('login.php', { method: 'GET', credentials: 'same-origin' })
+          .then(function (r) {
+            var ct = (r.headers.get('content-type') || '').toLowerCase();
+            if (r.ok && ct.indexOf('text/html') !== -1) {
+              return r.text().then(function (html) {
+                if (html.indexOf('<?php') === -1) window.location.replace('index.php');
+              });
+            }
+          })
+          .catch(function () {});
+      }, 600);
+    </script>
   </body>
 </html>
 

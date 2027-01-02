@@ -232,6 +232,8 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
   buttonRadius: 'medium',
   iconAnim: 'float',
   iconAnimTrigger: 'hover',
+  iconIdleAnim: 'float',
+  iconTouchAnim: 'bounce',
   iconColorMode: 'default',
   attendanceChartType: 'bar',
   cashChartType: 'area',
@@ -304,6 +306,23 @@ function clamp(num: number, min: number, max: number): number {
 
 function isValidHex(value: unknown): value is string {
   return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value);
+}
+
+const VALID_ICON_ANIMS = new Set([
+  'none',
+  'bounce',
+  'pulse',
+  'float',
+  'wiggle',
+  'spin',
+  'swing',
+  'pop',
+]);
+
+function parseIconAnim(value: unknown, fallback: AppearanceSettings['iconAnim']): AppearanceSettings['iconAnim'] {
+  return typeof value === 'string' && VALID_ICON_ANIMS.has(value)
+    ? (value as AppearanceSettings['iconAnim'])
+    : fallback;
 }
 
 export function hexToRgb(hex: string): { r: number; g: number; b: number } {
@@ -391,19 +410,21 @@ export function loadAppearance(): AppearanceSettings {
         typeof parsed.sidebarBgBlur === 'number'
           ? clamp(parsed.sidebarBgBlur, 0, 16)
           : DEFAULT_APPEARANCE.sidebarBgBlur,
-      iconAnim:
-        parsed.iconAnim === 'none' ||
-        parsed.iconAnim === 'bounce' ||
-        parsed.iconAnim === 'pulse' ||
-        parsed.iconAnim === 'float' ||
-        parsed.iconAnim === 'wiggle' ||
-        parsed.iconAnim === 'spin'
-          ? parsed.iconAnim
-          : DEFAULT_APPEARANCE.iconAnim,
+      iconAnim: parseIconAnim(parsed.iconAnim, DEFAULT_APPEARANCE.iconAnim),
       iconAnimTrigger:
         parsed.iconAnimTrigger === 'always' || parsed.iconAnimTrigger === 'hover'
           ? parsed.iconAnimTrigger
           : DEFAULT_APPEARANCE.iconAnimTrigger,
+      iconIdleAnim: parseIconAnim(
+        parsed.iconIdleAnim,
+        parsed.iconAnimTrigger === 'always'
+          ? parseIconAnim(parsed.iconAnim, DEFAULT_APPEARANCE.iconIdleAnim)
+          : DEFAULT_APPEARANCE.iconIdleAnim
+      ),
+      iconTouchAnim: parseIconAnim(
+        parsed.iconTouchAnim,
+        parseIconAnim(parsed.iconAnim, DEFAULT_APPEARANCE.iconTouchAnim)
+      ),
       iconColorMode:
         parsed.iconColorMode === 'default' ||
         parsed.iconColorMode === 'rainbow' ||
@@ -566,6 +587,8 @@ export function applyAppearanceToDocument(settings: AppearanceSettings): void {
   root.dataset.btnAnim = settings.buttonAnim;
   root.dataset.iconAnim = settings.iconAnim;
   root.dataset.iconAnimTrigger = settings.iconAnimTrigger;
+  root.dataset.iconIdle = settings.iconIdleAnim;
+  root.dataset.iconTouch = settings.iconTouchAnim;
   root.dataset.iconColor = settings.iconColorMode;
   root.dataset.bgType = settings.bgType;
   root.dataset.cardStyle = settings.cardStyle;

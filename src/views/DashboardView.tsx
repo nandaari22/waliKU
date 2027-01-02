@@ -223,97 +223,97 @@ export function DashboardView({
   const perempuanCount = activeStudents.filter((s) => s.jenisKelamin === 'P').length;
 
   return (
-    <div className="space-y-6">
-      {/* KPI Strip — colorful soft-gradient cards with subtle lift */}
+    <div className="space-y-4 sm:space-y-6">
+      {/* KPI Strip — 2-up on phones, 4-up on wide screens */}
       <section
         aria-label="Ringkasan kelas"
-        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
+        className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4"
       >
-        <div className="theme-kpi-card card-lift bg-gradient-to-br from-[#ECFEFF] to-white border border-[#A5F3FC] rounded-2xl p-5 flex items-start justify-between gap-3">
+        <div className="theme-kpi-card card-lift bg-gradient-to-br from-[#ECFEFF] to-white border border-[#A5F3FC] rounded-2xl p-3.5 sm:p-5 flex items-start justify-between gap-2 sm:gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#0E7490]">Siswa Aktif</p>
-            <p className="mt-2 font-mono text-2xl font-bold text-[#0F172A] tabular-nums">
+            <p className="text-[11px] sm:text-xs font-semibold text-[#0E7490] truncate">Siswa Aktif</p>
+            <p className="mt-1.5 sm:mt-2 font-mono text-xl sm:text-2xl font-bold text-[#0F172A] tabular-nums">
               {activeStudents.length}
             </p>
-            <p className="mt-1.5 text-xs text-[#475569] tabular-nums">
-              {lakiCount} Laki-laki · {perempuanCount} Perempuan
+            <p className="mt-1 text-[11px] sm:text-xs text-[#475569] tabular-nums truncate">
+              {lakiCount} L · {perempuanCount} P
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#06B6D4] to-[#0891B2] text-white flex items-center justify-center shadow-sm shadow-[#0891B2]/25 shrink-0">
-            <Users className="w-5 h-5" />
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#06B6D4] to-[#0891B2] text-white flex items-center justify-center shadow-sm shadow-[#0891B2]/25 shrink-0">
+            <Users className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
         </div>
 
-        <div className="theme-kpi-card card-lift bg-gradient-to-br from-[#EFF6FF] to-white border border-[#BFDBFE] rounded-2xl p-5 flex items-start justify-between gap-3">
+        <div className="theme-kpi-card card-lift bg-gradient-to-br from-[#EFF6FF] to-white border border-[#BFDBFE] rounded-2xl p-3.5 sm:p-5 flex items-start justify-between gap-2 sm:gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#1D4ED8]">Rata-rata Nilai Kelas</p>
-            <p className="mt-2 font-mono text-2xl font-bold text-[#0F172A] tabular-nums">
+            <p className="text-[11px] sm:text-xs font-semibold text-[#1D4ED8] truncate">Rata-rata Nilai</p>
+            <p className="mt-1.5 sm:mt-2 font-mono text-xl sm:text-2xl font-bold text-[#0F172A] tabular-nums">
               {gradeStats.classAvg !== null ? gradeStats.classAvg.toFixed(1) : '—'}
             </p>
-            <p className="mt-1.5 text-xs text-[#475569] tabular-nums">
-              KKM {kelas.kkmDefault} · {gradeStats.belowKkmCount} siswa di bawah KKM
+            <p className="mt-1 text-[11px] sm:text-xs text-[#475569] tabular-nums truncate">
+              KKM {kelas.kkmDefault} · {gradeStats.belowKkmCount} &lt; KKM
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#3B82F6] to-[#2563EB] text-white flex items-center justify-center shadow-sm shadow-[#2563EB]/25 shrink-0">
-            <GraduationCap className="w-5 h-5" />
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#3B82F6] to-[#2563EB] text-white flex items-center justify-center shadow-sm shadow-[#2563EB]/25 shrink-0">
+            <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
         </div>
 
-        <div className="theme-kpi-card card-lift bg-gradient-to-br from-[#ECFDF5] to-white border border-[#A7F3D0] rounded-2xl p-5 flex items-start justify-between gap-3">
+        <div className="theme-kpi-card card-lift bg-gradient-to-br from-[#ECFDF5] to-white border border-[#A7F3D0] rounded-2xl p-3.5 sm:p-5 flex items-start justify-between gap-2 sm:gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#047857]">Saldo Kas Kelas</p>
-            <p className="mt-2 font-mono text-2xl font-bold text-[#064E3B] tabular-nums">
+            <p className="text-[11px] sm:text-xs font-semibold text-[#047857] truncate">Saldo Kas Kelas</p>
+            <p className="mt-1.5 sm:mt-2 font-mono text-base sm:text-2xl font-bold text-[#064E3B] tabular-nums truncate">
               {formatRupiah(kasStats.saldoAkhir)}
             </p>
-            <p className="mt-1.5 text-xs text-[#475569] tabular-nums">
-              {kasStats.lunasCount}/{activeStudents.length} lunas · {formatBulanTahun(currentMonth, true)}
+            <p className="mt-1 text-[11px] sm:text-xs text-[#475569] tabular-nums truncate">
+              {kasStats.lunasCount}/{activeStudents.length} lunas
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#10B981] to-[#059669] text-white flex items-center justify-center shadow-sm shadow-[#059669]/25 shrink-0">
-            <Wallet className="w-5 h-5" />
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#10B981] to-[#059669] text-white flex items-center justify-center shadow-sm shadow-[#059669]/25 shrink-0">
+            <Wallet className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
         </div>
 
-        <div className="theme-kpi-card card-lift bg-gradient-to-br from-[#FFFBEB] to-white border border-[#FDE68A] rounded-2xl p-5 flex items-start justify-between gap-3">
+        <div className="theme-kpi-card card-lift bg-gradient-to-br from-[#FFFBEB] to-white border border-[#FDE68A] rounded-2xl p-3.5 sm:p-5 flex items-start justify-between gap-2 sm:gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#B45309]">
-              Ketidakhadiran · {formatBulanTahun(currentMonth, true)}
+            <p className="text-[11px] sm:text-xs font-semibold text-[#B45309] truncate">
+              Absensi · {formatBulanTahun(currentMonth, true)}
             </p>
-            <p className="mt-2 font-mono text-2xl font-bold text-[#0F172A] tabular-nums">
+            <p className="mt-1.5 sm:mt-2 font-mono text-xl sm:text-2xl font-bold text-[#0F172A] tabular-nums">
               {absensiBulanIni.total}
             </p>
-            <p className="mt-1.5 text-xs text-[#475569] tabular-nums">
-              {absensiBulanIni.sakit} Sakit · {absensiBulanIni.izin} Izin · {absensiBulanIni.alpha} Alpha
+            <p className="mt-1 text-[11px] sm:text-xs text-[#475569] tabular-nums truncate">
+              S:{absensiBulanIni.sakit} · I:{absensiBulanIni.izin} · A:{absensiBulanIni.alpha}
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#D97706] text-white flex items-center justify-center shadow-sm shadow-[#D97706]/25 shrink-0">
-            <ClipboardX className="w-5 h-5" />
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#D97706] text-white flex items-center justify-center shadow-sm shadow-[#D97706]/25 shrink-0">
+            <ClipboardX className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
         </div>
       </section>
 
       {/* Charts Row */}
-      <section className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
-        <div className="card-lift bg-white border border-[#E2E8F0] rounded-2xl p-5 flex flex-col">
-          <div className="flex items-start justify-between gap-4 mb-5">
-            <div>
-              <h2 className="text-base font-semibold text-[#0F172A]">
+      <section className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6 items-stretch">
+        <div className="card-lift bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 flex flex-col">
+          <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-4 mb-4 sm:mb-5">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-semibold text-[#0F172A]">
                 Tren Ketidakhadiran (Sakit, Izin, Alpha)
               </h2>
               <p className="mt-0.5 text-xs text-[#64748B]">
-                Akumulasi kasus ketidakhadiran dalam 5 bulan terakhir
+                Akumulasi kasus ketidakhadiran 5 bulan terakhir
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('absensi')}
-              className="btn-link-arrow inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#B45309] bg-[#FFFBEB] hover:bg-[#FEF3C7] whitespace-nowrap shrink-0"
+              className="btn-link-arrow min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#B45309] bg-[#FFFBEB] hover:bg-[#FEF3C7] whitespace-nowrap shrink-0"
             >
               Lihat absensi
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="h-[240px] w-full">
+          <div className="h-[210px] sm:h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               {appearance.attendanceChartType === 'line' ? (
                 <LineChart data={monthlyCharts} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
@@ -456,26 +456,26 @@ export function DashboardView({
           </div>
         </div>
 
-        <div className="card-lift bg-white border border-[#E2E8F0] rounded-2xl p-5 flex flex-col">
-          <div className="flex items-start justify-between gap-4 mb-5">
-            <div>
-              <h2 className="text-base font-semibold text-[#0F172A]">
+        <div className="card-lift bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 flex flex-col">
+          <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-4 mb-4 sm:mb-5">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-semibold text-[#0F172A]">
                 Perkembangan Saldo Kas Kelas
               </h2>
               <p className="mt-0.5 text-xs text-[#64748B]">
-                Akumulasi iuran siswa &amp; transaksi kas 5 bulan terakhir
+                Akumulasi iuran &amp; transaksi 5 bulan terakhir
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('khas-kelas')}
-              className="btn-link-arrow inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#047857] bg-[#ECFDF5] hover:bg-[#D1FAE5] whitespace-nowrap shrink-0"
+              className="btn-link-arrow min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#047857] bg-[#ECFDF5] hover:bg-[#D1FAE5] whitespace-nowrap shrink-0"
             >
               Buka kas kelas
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="h-[240px] w-full">
+          <div className="h-[210px] sm:h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               {appearance.cashChartType === 'line' ? (
                 <LineChart data={monthlyCharts} margin={{ top: 4, right: 8, left: 4, bottom: 0 }}>
@@ -598,45 +598,45 @@ export function DashboardView({
       </section>
 
       {/* Bottom Split: Kas Kelas & Absensi Terbaru */}
-      <section className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
+      <section className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6 items-stretch">
         {/* Kas Kelas */}
         <div className="bg-white border border-[#E2E8F0] rounded-2xl flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-[#E2E8F0] bg-gradient-to-r from-[#ECFDF5]/80 to-white">
-            <div>
-              <h2 className="text-base font-semibold text-[#0F172A]">Kas Kelas</h2>
-              <p className="text-xs text-[#64748B] mt-0.5">
-                Ringkasan kas {formatBulanTahun(currentMonth, true)} &amp; transaksi terbaru
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[#E2E8F0] bg-gradient-to-r from-[#ECFDF5]/80 to-white">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-semibold text-[#0F172A]">Kas Kelas</h2>
+              <p className="text-xs text-[#64748B] mt-0.5 truncate">
+                Ringkasan kas {formatBulanTahun(currentMonth, true)}
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('khas-kelas')}
-              className="btn-link-arrow inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#047857] bg-[#ECFDF5] hover:bg-[#D1FAE5] whitespace-nowrap shrink-0"
+              className="btn-link-arrow min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#047857] bg-[#ECFDF5] hover:bg-[#D1FAE5] whitespace-nowrap shrink-0"
             >
               Buka kas kelas
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="px-5 py-3.5 border-b border-[#F1F5F9] bg-[#F8FAFC]/70 space-y-3">
-            <div className="grid grid-cols-3 gap-3">
-              <div>
-                <p className="text-[11px] font-medium text-[#64748B]">Masuk Bulan Ini</p>
-                <p className="mt-0.5 font-mono text-sm font-bold text-[#059669] tabular-nums">
+          <div className="px-4 sm:px-5 py-3.5 border-b border-[#F1F5F9] bg-[#F8FAFC]/70 space-y-3">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium text-[#64748B] truncate">Masuk</p>
+                <p className="mt-0.5 font-mono text-xs sm:text-sm font-bold text-[#059669] tabular-nums truncate">
                   +{formatRupiah(kasStats.pemasukanBulanIni)}
                 </p>
               </div>
-              <div>
-                <p className="text-[11px] font-medium text-[#64748B]">Keluar Bulan Ini</p>
-                <p className="mt-0.5 font-mono text-sm font-bold text-[#E11D48] tabular-nums">
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium text-[#64748B] truncate">Keluar</p>
+                <p className="mt-0.5 font-mono text-xs sm:text-sm font-bold text-[#E11D48] tabular-nums truncate">
                   -{formatRupiah(kasStats.pengeluaranBulanIni)}
                 </p>
               </div>
-              <div>
-                <p className="text-[11px] font-medium text-[#64748B]">Siswa Lunas</p>
-                <p className="mt-0.5 font-mono text-sm font-bold text-[#0F172A] tabular-nums">
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium text-[#64748B] truncate">Lunas</p>
+                <p className="mt-0.5 font-mono text-xs sm:text-sm font-bold text-[#0F172A] tabular-nums truncate">
                   {kasStats.lunasCount}/{activeStudents.length}{' '}
-                  <span className="text-xs font-semibold text-[#059669]">
+                  <span className="text-[11px] font-semibold text-[#059669]">
                     ({kasStats.persenLunas}%)
                   </span>
                 </p>

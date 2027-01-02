@@ -1,0 +1,12 @@
+DirectoryIndex index.php index.html
+Options -Indexes
+
+<FilesMatch "^(database\.php|config\.php|walikU\.sql|package\.json|tsconfig\.json|vite\.config\.ts|metadata\.json|\.env.*)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

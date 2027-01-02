@@ -374,11 +374,11 @@ export function KhasKelasView({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       {/* Top Toolbar: Tabs + Month Picker */}
-      <div className="flex flex-wrap items-center justify-between gap-4 no-print">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4 no-print">
         <div
-          className="inline-flex flex-wrap items-center p-1 bg-white border border-[#E2E8F0] shadow-xs rounded-xl gap-0.5"
+          className="flex items-center p-1 bg-white border border-[#E2E8F0] shadow-xs rounded-xl gap-1 overflow-x-auto no-scrollbar max-w-full"
           role="tablist"
           aria-label="Tampilan khas kelas"
         >
@@ -387,7 +387,7 @@ export function KhasKelasView({
             role="tab"
             aria-selected={activeTab === 'iuran'}
             onClick={() => setActiveTab('iuran')}
-            className={`px-4 py-1.5 text-sm font-semibold rounded-lg whitespace-nowrap shrink-0 ${
+            className={`min-h-[40px] sm:min-h-0 px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg whitespace-nowrap shrink-0 ${
               activeTab === 'iuran'
                 ? 'bg-gradient-to-r from-[#10B981] to-[#059669] text-white shadow-sm shadow-[#059669]/25'
                 : 'text-[#475569] hover:text-[#047857] hover:bg-[#ECFDF5]'
@@ -400,7 +400,7 @@ export function KhasKelasView({
             role="tab"
             aria-selected={activeTab === 'arus-kas'}
             onClick={() => setActiveTab('arus-kas')}
-            className={`px-4 py-1.5 text-sm font-semibold rounded-lg whitespace-nowrap shrink-0 ${
+            className={`min-h-[40px] sm:min-h-0 px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg whitespace-nowrap shrink-0 ${
               activeTab === 'arus-kas'
                 ? 'bg-gradient-to-r from-[#0D9488] to-[#0F766E] text-white shadow-sm shadow-[#0D9488]/25'
                 : 'text-[#475569] hover:text-[#0F766E] hover:bg-[#F0FDFA]'
@@ -413,7 +413,7 @@ export function KhasKelasView({
             role="tab"
             aria-selected={activeTab === 'laporan'}
             onClick={() => setActiveTab('laporan')}
-            className={`px-4 py-1.5 text-sm font-semibold rounded-lg whitespace-nowrap shrink-0 ${
+            className={`min-h-[40px] sm:min-h-0 px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg whitespace-nowrap shrink-0 ${
               activeTab === 'laporan'
                 ? 'bg-gradient-to-r from-[#3B82F6] to-[#2563EB] text-white shadow-sm shadow-[#2563EB]/25'
                 : 'text-[#475569] hover:text-[#1D4ED8] hover:bg-[#EFF6FF]'
@@ -425,36 +425,36 @@ export function KhasKelasView({
 
         {/* Month Switcher & Report Actions */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center bg-white border border-[#CBD5E1] rounded-xl shadow-xs">
+          <div className="flex-1 sm:flex-none inline-flex items-center justify-between bg-white border border-[#CBD5E1] rounded-xl shadow-xs">
             <button
               type="button"
               onClick={() => setSelectedMonth((m) => shiftMonthKey(m, -1))}
               aria-label="Bulan sebelumnya"
-              className="btn-icon p-2 text-[#475569] hover:text-[#0D9488] hover:bg-[#F0FDFA] rounded-l-xl"
+              className="btn-icon min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 text-[#475569] hover:text-[#0D9488] hover:bg-[#F0FDFA] rounded-l-xl"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="px-3 text-sm font-semibold text-[#0F172A] min-w-[140px] text-center whitespace-nowrap">
+            <span className="px-2 sm:px-3 text-xs sm:text-sm font-semibold text-[#0F172A] min-w-[120px] sm:min-w-[140px] text-center whitespace-nowrap">
               {formatBulanTahun(selectedMonth)}
             </span>
             <button
               type="button"
               onClick={() => setSelectedMonth((m) => shiftMonthKey(m, 1))}
               aria-label="Bulan berikutnya"
-              className="btn-icon p-2 text-[#475569] hover:text-[#0D9488] hover:bg-[#F0FDFA] rounded-r-xl"
+              className="btn-icon min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 text-[#475569] hover:text-[#0D9488] hover:bg-[#F0FDFA] rounded-r-xl"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
           {activeTab === 'laporan' && (
-            <>
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               {canDelete && (
                 <button
                   type="button"
                   disabled={trxThisMonth.length === 0}
                   onClick={() => setClearConfirmMode('all')}
-                  className="btn-danger inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#E11D48] bg-white border border-[#FECDD3] disabled:opacity-45 rounded-xl whitespace-nowrap shrink-0"
+                  className="btn-danger min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-[#E11D48] bg-white border border-[#FECDD3] disabled:opacity-45 rounded-xl whitespace-nowrap shrink-0"
                 >
                   <Trash2 className="w-4 h-4" />
                   Hapus Semua
@@ -463,26 +463,26 @@ export function KhasKelasView({
               <button
                 type="button"
                 onClick={handleExportReportCsv}
-                className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#1D4ED8] bg-white border border-[#BFDBFE] hover:bg-[#EFF6FF] rounded-xl whitespace-nowrap shrink-0"
+                className="btn-secondary flex-1 sm:flex-none min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-[#1D4ED8] bg-white border border-[#BFDBFE] hover:bg-[#EFF6FF] rounded-xl whitespace-nowrap shrink-0"
               >
                 <Download className="w-4 h-4" />
-                Unduh CSV
+                CSV
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="btn-indigo inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-xl whitespace-nowrap shrink-0"
+                className="btn-indigo flex-1 sm:flex-none min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap shrink-0"
               >
                 <Printer className="w-4 h-4" />
-                Cetak Laporan
+                Cetak
               </button>
-            </>
+            </div>
           )}
         </div>
       </div>
 
       {/* Summary Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 no-print">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 no-print">
         <div className="card-lift bg-gradient-to-br from-[#F0FDFA] to-white border border-[#99F6E4] rounded-2xl p-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-semibold text-[#0F766E]">
@@ -593,7 +593,56 @@ export function KhasKelasView({
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Card List: Iuran Kas Siswa */}
+          <div className="md:hidden">
+            {filteredStudents.length === 0 ? (
+              <p className="px-4 py-10 text-center text-sm text-[#64748B]">
+                Tidak ada siswa pada filter ini.
+              </p>
+            ) : (
+              <ul className="divide-y divide-[#E2E8F0]">
+                {filteredStudents.map((s) => {
+                  const agg = studentKasMap.get(s.id) ?? {
+                    totalNominal: 0,
+                    paymentCount: 0,
+                    isLunas: false,
+                    lastTrx: null,
+                  };
+                  return (
+                    <li key={s.id} className="p-3.5 space-y-1.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-sm text-[#0F172A] truncate">{s.nama}</p>
+                          <p className="font-mono text-[11px] text-[#64748B] tabular-nums">
+                            NIS {s.nis} · {agg.paymentCount}× pembayaran
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="font-mono text-sm font-bold text-[#0F172A] tabular-nums">
+                            {agg.totalNominal > 0 ? formatRupiah(agg.totalNominal) : 'Rp0'}
+                          </p>
+                          <p
+                            className={`text-[11px] font-semibold ${
+                              agg.isLunas ? 'text-[#15803D]' : 'text-[#B91C1C]'
+                            }`}
+                          >
+                            {agg.isLunas ? 'Lunas' : 'Belum Lunas'}
+                          </p>
+                        </div>
+                      </div>
+                      {agg.lastTrx && (
+                        <p className="text-xs text-[#64748B] truncate">
+                          Terakhir: {formatTanggal(agg.lastTrx.tanggal)} · {agg.lastTrx.deskripsi}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="app-table w-full text-sm">
               <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-left text-xs font-medium text-[#64748B]">
                 <tr>
@@ -697,22 +746,11 @@ export function KhasKelasView({
                 {trxThisMonth.length >= 50 ? ` · ${trxThisMonth.length} transaksi` : ''}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {canDelete && (
-                <button
-                  type="button"
-                  disabled={trxThisMonth.length === 0}
-                  onClick={() => setClearConfirmMode('arus-kas')}
-                  className="btn-danger inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#E11D48] bg-white border border-[#FECDD3] disabled:opacity-45 rounded-xl whitespace-nowrap shrink-0"
-                >
-                  <Trash2 className="w-4 h-4" />
-                  Hapus Semua
-                </button>
-              )}
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => openAddTrx('Pengeluaran')}
-                className="btn-rose inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-xl whitespace-nowrap shrink-0"
+                className="btn-rose min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 Pengeluaran
@@ -720,11 +758,22 @@ export function KhasKelasView({
               <button
                 type="button"
                 onClick={() => openAddTrx('Pemasukan')}
-                className="btn-emerald inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-xl whitespace-nowrap shrink-0"
+                className="btn-emerald min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 Pemasukan
               </button>
+              {canDelete && (
+                <button
+                  type="button"
+                  disabled={trxThisMonth.length === 0}
+                  onClick={() => setClearConfirmMode('arus-kas')}
+                  className="btn-danger col-span-2 sm:col-span-1 min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-[#E11D48] bg-white border border-[#FECDD3] disabled:opacity-45 rounded-xl whitespace-nowrap shrink-0"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Hapus Semua
+                </button>
+              )}
             </div>
           </div>
 
@@ -733,95 +782,159 @@ export function KhasKelasView({
               Belum ada transaksi pada {formatBulanTahun(selectedMonth)}.
             </div>
           ) : (
-            <div
-              className={`overflow-x-auto ${
-                trxThisMonth.length >= 50 ? 'overflow-y-auto max-h-[640px]' : ''
-              }`}
-            >
-              <table className="app-table w-full text-sm">
-                <thead
-                  className={`bg-[#F8FAFC] border-b border-[#E2E8F0] text-left text-xs font-medium text-[#64748B] ${
-                    trxThisMonth.length >= 50 ? 'sticky top-0 z-10' : ''
-                  }`}
-                >
-                  <tr>
-                    {arusCols.tanggal && <th className="px-4 py-3 w-36">Tanggal</th>}
-                    {arusCols.tipe && <th className="px-4 py-3 w-28">Tipe</th>}
-                    {arusCols.kategori && <th className="px-4 py-3 w-40">Kategori</th>}
-                    {arusCols.keterangan && <th className="px-4 py-3">Keterangan</th>}
-                    {arusCols.nominal && <th className="px-4 py-3 text-right w-40">Nominal</th>}
-                    {arusCols.aksi && <th className="px-4 py-3 text-right w-24">Aksi</th>}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#F1F5F9]">
-                  {trxThisMonth.map((t) => (
-                    <tr key={t.id} className="hover:bg-[#F8FAFC]">
-                      {arusCols.tanggal && (
-                        <td className="px-4 py-3 text-xs text-[#475569] tabular-nums whitespace-nowrap">
-                          {formatTanggal(t.tanggal)}
-                        </td>
-                      )}
-                      {arusCols.tipe && (
-                        <td
-                          className={`px-4 py-3 text-xs font-semibold whitespace-nowrap ${
-                            t.tipe === 'Pemasukan' ? 'text-[#15803D]' : 'text-[#B91C1C]'
-                          }`}
-                        >
-                          {t.tipe}
-                        </td>
-                      )}
-                      {arusCols.kategori && (
-                        <td className="px-4 py-3 text-xs text-[#475569]">
+            <>
+              {/* Mobile Card List: Arus Kas Tambahan */}
+              <ul className="md:hidden divide-y divide-[#E2E8F0]">
+                {trxThisMonth.map((t) => (
+                  <li key={t.id} className="p-3.5 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm text-[#0F172A] break-words">
+                          {t.deskripsi}
+                        </p>
+                        <p className="text-xs text-[#64748B] mt-0.5">
+                          <span
+                            className={`font-semibold ${
+                              t.tipe === 'Pemasukan' ? 'text-[#15803D]' : 'text-[#B91C1C]'
+                            }`}
+                          >
+                            {t.tipe}
+                          </span>
+                          {' · '}
                           {t.kategori}
-                        </td>
-                      )}
-                      {arusCols.keterangan && (
-                        <td className="px-4 py-3">
-                          <p className="font-medium text-[#0F172A]">{t.deskripsi}</p>
-                          {t.siswaNama && (
-                            <p className="text-xs text-[#64748B]">{t.siswaNama}</p>
-                          )}
-                        </td>
-                      )}
-                      {arusCols.nominal && (
-                        <td
-                          className={`px-4 py-3 text-right font-mono font-semibold tabular-nums whitespace-nowrap ${
-                            t.tipe === 'Pemasukan' ? 'text-[#15803D]' : 'text-[#B91C1C]'
-                          }`}
+                          {' · '}
+                          <span className="tabular-nums">{formatTanggal(t.tanggal)}</span>
+                        </p>
+                        {t.siswaNama && (
+                          <p className="text-xs text-[#475569] mt-0.5 truncate">
+                            Siswa: {t.siswaNama}
+                          </p>
+                        )}
+                      </div>
+                      <p
+                        className={`font-mono text-sm font-bold tabular-nums whitespace-nowrap shrink-0 ${
+                          t.tipe === 'Pemasukan' ? 'text-[#15803D]' : 'text-[#B91C1C]'
+                        }`}
+                      >
+                        {t.tipe === 'Pemasukan' ? '+' : '-'}
+                        {formatRupiah(t.nominal)}
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openEditTrx(t)}
+                        className="btn-secondary min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] rounded-xl"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        Edit
+                      </button>
+                      {canDelete && (
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTrxTarget(t)}
+                          aria-label={`Hapus transaksi ${t.deskripsi}`}
+                          className="btn-danger min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#E11D48] bg-[#FFF1F2] border border-[#FECDD3] rounded-xl"
                         >
-                          {t.tipe === 'Pemasukan' ? '+' : '-'}
-                          {formatRupiah(t.nominal)}
-                        </td>
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Hapus
+                        </button>
                       )}
-                      {arusCols.aksi && (
-                        <td className="px-4 py-3 text-right">
-                          <div className="inline-flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => openEditTrx(t)}
-                              aria-label={`Edit transaksi ${t.deskripsi}`}
-                              className="btn-icon p-1.5 text-[#0D9488] hover:bg-[#F0FDFA] rounded-lg"
-                            >
-                              <Pencil className="w-4 h-4" />
-                            </button>
-                            {canDelete && (
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <div
+                className={`hidden md:block overflow-x-auto ${
+                  trxThisMonth.length >= 50 ? 'overflow-y-auto max-h-[640px]' : ''
+                }`}
+              >
+                <table className="app-table w-full text-sm">
+                  <thead
+                    className={`bg-[#F8FAFC] border-b border-[#E2E8F0] text-left text-xs font-medium text-[#64748B] ${
+                      trxThisMonth.length >= 50 ? 'sticky top-0 z-10' : ''
+                    }`}
+                  >
+                    <tr>
+                      {arusCols.tanggal && <th className="px-4 py-3 w-36">Tanggal</th>}
+                      {arusCols.tipe && <th className="px-4 py-3 w-28">Tipe</th>}
+                      {arusCols.kategori && <th className="px-4 py-3 w-40">Kategori</th>}
+                      {arusCols.keterangan && <th className="px-4 py-3">Keterangan</th>}
+                      {arusCols.nominal && <th className="px-4 py-3 text-right w-40">Nominal</th>}
+                      {arusCols.aksi && <th className="px-4 py-3 text-right w-24">Aksi</th>}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F1F5F9]">
+                    {trxThisMonth.map((t) => (
+                      <tr key={t.id} className="hover:bg-[#F8FAFC]">
+                        {arusCols.tanggal && (
+                          <td className="px-4 py-3 text-xs text-[#475569] tabular-nums whitespace-nowrap">
+                            {formatTanggal(t.tanggal)}
+                          </td>
+                        )}
+                        {arusCols.tipe && (
+                          <td
+                            className={`px-4 py-3 text-xs font-semibold whitespace-nowrap ${
+                              t.tipe === 'Pemasukan' ? 'text-[#15803D]' : 'text-[#B91C1C]'
+                            }`}
+                          >
+                            {t.tipe}
+                          </td>
+                        )}
+                        {arusCols.kategori && (
+                          <td className="px-4 py-3 text-xs text-[#475569]">
+                            {t.kategori}
+                          </td>
+                        )}
+                        {arusCols.keterangan && (
+                          <td className="px-4 py-3">
+                            <p className="font-medium text-[#0F172A]">{t.deskripsi}</p>
+                            {t.siswaNama && (
+                              <p className="text-xs text-[#64748B]">{t.siswaNama}</p>
+                            )}
+                          </td>
+                        )}
+                        {arusCols.nominal && (
+                          <td
+                            className={`px-4 py-3 text-right font-mono font-semibold tabular-nums whitespace-nowrap ${
+                              t.tipe === 'Pemasukan' ? 'text-[#15803D]' : 'text-[#B91C1C]'
+                            }`}
+                          >
+                            {t.tipe === 'Pemasukan' ? '+' : '-'}
+                            {formatRupiah(t.nominal)}
+                          </td>
+                        )}
+                        {arusCols.aksi && (
+                          <td className="px-4 py-3 text-right">
+                            <div className="inline-flex items-center gap-1">
                               <button
                                 type="button"
-                                onClick={() => setDeleteTrxTarget(t)}
-                                aria-label={`Hapus transaksi ${t.deskripsi}`}
-                                className="btn-icon p-1.5 text-[#64748B] hover:text-[#E11D48] hover:bg-[#FFF1F2] rounded-lg"
+                                onClick={() => openEditTrx(t)}
+                                aria-label={`Edit transaksi ${t.deskripsi}`}
+                                className="btn-icon p-1.5 text-[#0D9488] hover:bg-[#F0FDFA] rounded-lg"
                               >
-                                <Trash2 className="w-4 h-4" />
+                                <Pencil className="w-4 h-4" />
                               </button>
-                            )}
-                          </div>
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                              {canDelete && (
+                                <button
+                                  type="button"
+                                  onClick={() => setDeleteTrxTarget(t)}
+                                  aria-label={`Hapus transaksi ${t.deskripsi}`}
+                                  className="btn-icon p-1.5 text-[#64748B] hover:text-[#E11D48] hover:bg-[#FFF1F2] rounded-lg"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       )}

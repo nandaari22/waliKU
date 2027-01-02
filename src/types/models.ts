@@ -109,6 +109,9 @@ export interface BuktiDokumenMeta {
   mimeType: string;
   size: number;
   uploadedAt: string;
+  driveFileId?: string;
+  driveFileUrl?: string;
+  driveSyncedAt?: string;
 }
 
 export interface AbsensiRecord {
@@ -139,7 +142,15 @@ export type ColorAnimMode = 'none' | 'flow' | 'shimmer' | 'pulse';
 export type AnimSpeed = 'slow' | 'normal' | 'fast';
 export type ButtonAnimMode = 'smooth' | 'bounce' | 'shine' | 'pulse' | 'minimal';
 export type ButtonRadius = 'sharp' | 'medium' | 'pill';
-export type IconAnimMode = 'none' | 'bounce' | 'pulse' | 'float' | 'wiggle' | 'spin';
+export type IconAnimMode =
+  | 'none'
+  | 'bounce'
+  | 'pulse'
+  | 'float'
+  | 'wiggle'
+  | 'spin'
+  | 'swing'
+  | 'pop';
 export type IconAnimTrigger = 'always' | 'hover';
 export type IconColorMode = 'default' | 'rainbow' | 'neon' | 'pastel' | 'sunset' | 'ocean';
 export type CardStyle = 'soft' | 'clean' | 'bold';
@@ -223,6 +234,8 @@ export interface AppearanceSettings {
   buttonRadius: ButtonRadius;
   iconAnim: IconAnimMode;
   iconAnimTrigger: IconAnimTrigger;
+  iconIdleAnim: IconAnimMode;
+  iconTouchAnim: IconAnimMode;
   iconColorMode: IconColorMode;
   attendanceChartType: AttendanceChartType;
   cashChartType: CashChartType;

@@ -233,7 +233,7 @@ export function LoginPage({
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 sm:p-8 relative isolate overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center p-3 sm:p-8 relative isolate overflow-x-hidden">
       {/* Live Animated Color Aurora Backdrop */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden no-print" aria-hidden="true">
         {appearance.bgType === 'image' && customBgUrl ? (
@@ -276,10 +276,10 @@ export function LoginPage({
       </div>
 
       {/* Main Centered Split Card with Animated Prism Color Rim */}
-      <div className="relative z-10 w-full max-w-[980px] p-[2px] rounded-[26px] login-prism-border shadow-2xl shadow-black/35 modal-enter">
-        <div className="w-full grid grid-cols-1 md:grid-cols-12 rounded-[24px] overflow-hidden bg-white">
+      <div className="relative z-10 w-full max-w-[980px] p-[2px] rounded-[22px] sm:rounded-[26px] login-prism-border shadow-2xl shadow-black/35 modal-enter">
+        <div className="w-full grid grid-cols-1 md:grid-cols-12 rounded-[20px] sm:rounded-[24px] overflow-hidden bg-white">
           {/* Left Animated Color Brand Panel */}
-          <div className="md:col-span-5 relative overflow-hidden p-7 sm:p-8 text-white flex flex-col justify-between gap-7 login-brand-panel">
+          <div className="md:col-span-5 relative overflow-hidden p-5 sm:p-8 text-white flex flex-col justify-between gap-4 sm:gap-7 login-brand-panel">
             <div
               aria-hidden="true"
               className="absolute inset-0 opacity-20 pointer-events-none"
@@ -344,41 +344,41 @@ export function LoginPage({
 
               <div>
                 <h1
-                  className="font-display text-2xl sm:text-[26px] font-bold leading-snug tracking-tight text-white"
+                  className="font-display text-xl sm:text-[26px] font-bold leading-snug tracking-tight text-white"
                   style={{ textWrap: 'balance' }}
                 >
                   Ruang masuk wali kelas &amp; siswa
                 </h1>
-                <p className="mt-2.5 text-sm text-white/85 leading-relaxed">
+                <p className="hidden sm:block mt-2.5 text-sm text-white/85 leading-relaxed">
                   Kelola rombongan belajar, iuran kas bulanan, serta catatan ketidakhadiran dalam satu tempat yang rapi dan berwarna.
                 </p>
               </div>
             </div>
 
             {/* Real Data Summary + Role Capabilities */}
-            <div className="relative z-10 space-y-5">
-              <div className="grid grid-cols-3 gap-3 py-3.5 border-y border-white/20">
+            <div className="relative z-10 space-y-4 sm:space-y-5">
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-3 py-2.5 sm:py-3.5 border-y border-white/20">
                 <div>
                   <p className="text-[11px] text-white/75">Kelas</p>
-                  <p className="mt-0.5 font-mono text-lg font-bold text-white tabular-nums">
+                  <p className="mt-0.5 font-mono text-base sm:text-lg font-bold text-white tabular-nums">
                     {kelasList.length}
                   </p>
                 </div>
                 <div>
                   <p className="text-[11px] text-white/75">Siswa</p>
-                  <p className="mt-0.5 font-mono text-lg font-bold text-white tabular-nums">
+                  <p className="mt-0.5 font-mono text-base sm:text-lg font-bold text-white tabular-nums">
                     {siswaList.length}
                   </p>
                 </div>
                 <div className="min-w-0">
                   <p className="text-[11px] text-white/75">Semester</p>
-                  <p className="mt-0.5 text-sm font-bold text-white truncate">
+                  <p className="mt-0.5 text-xs sm:text-sm font-bold text-white truncate">
                     {activeKelas?.semester || 'Ganjil'}
                   </p>
                 </div>
               </div>
 
-              <ul className="space-y-2.5 text-xs text-white/90">
+              <ul className="hidden sm:block space-y-2.5 text-xs text-white/90">
                 <li className="flex items-center gap-2.5">
                   <BookOpen className="w-4 h-4 shrink-0 text-[#99F6E4]" />
                   <span>Admin mengelola kelas, siswa, kas, absensi &amp; tampilan</span>
@@ -396,12 +396,12 @@ export function LoginPage({
           </div>
 
           {/* Right Form Panel */}
-          <div className="md:col-span-7 relative p-7 sm:p-10 flex flex-col justify-center bg-white">
+          <div className="md:col-span-7 relative p-5 sm:p-10 flex flex-col justify-center bg-white">
             <div aria-hidden="true" className="login-rainbow-bar absolute inset-x-0 top-0 h-[3px]" />
 
             {/* Role Switcher */}
             <div
-              className="grid grid-cols-2 gap-1.5 p-1.5 bg-[#F1F5F9] border border-[#E2E8F0] rounded-2xl mb-6"
+              className="grid grid-cols-2 gap-1.5 p-1.5 bg-[#F1F5F9] border border-[#E2E8F0] rounded-2xl mb-5 sm:mb-6"
               role="tablist"
               aria-label="Pilih jenis akun"
             >
@@ -410,7 +410,7 @@ export function LoginPage({
                 role="tab"
                 aria-selected={roleTab === 'admin'}
                 onClick={() => switchRole('admin')}
-                className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-semibold rounded-xl whitespace-nowrap shrink-0 ${
+                className={`min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap shrink-0 ${
                   roleTab === 'admin'
                     ? 'btn-primary shadow-sm'
                     : 'text-[#475569] hover:text-[#0F172A]'
@@ -424,7 +424,7 @@ export function LoginPage({
                 role="tab"
                 aria-selected={roleTab === 'siswa'}
                 onClick={() => switchRole('siswa')}
-                className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-semibold rounded-xl whitespace-nowrap shrink-0 ${
+                className={`min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap shrink-0 ${
                   roleTab === 'siswa'
                     ? 'btn-indigo shadow-sm'
                     : 'text-[#475569] hover:text-[#0F172A]'
@@ -530,7 +530,7 @@ export function LoginPage({
               <button
                 type="submit"
                 disabled={submitting}
-                className="btn-primary w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold disabled:opacity-60 mt-2"
+                className="btn-primary w-full min-h-[46px] inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold disabled:opacity-60 mt-2"
               >
                 {adminReady ? <LogIn className="w-4 h-4" /> : <KeyRound className="w-4 h-4" />}
                 {submitting
@@ -573,7 +573,7 @@ export function LoginPage({
 
               <button
                 type="submit"
-                className="btn-indigo w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold mt-2"
+                className="btn-indigo w-full min-h-[46px] inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold mt-2"
               >
                 <LogIn className="w-4 h-4" />
                 Lanjutkan

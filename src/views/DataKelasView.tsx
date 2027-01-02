@@ -107,13 +107,13 @@ export function DataKelasView({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header action bar */}
-      <div className="flex flex-wrap items-center justify-end gap-4">
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <button
           type="button"
           onClick={openAddKelas}
-          className="btn-indigo inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl whitespace-nowrap shrink-0"
+          className="btn-indigo w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" />
           Tambah Kelas
@@ -121,7 +121,7 @@ export function DataKelasView({
       </div>
 
       {/* Daftar Kelas Grid */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         {kelasList.map((kelas, idx) => {
           const isActive = kelas.id === activeKelasId;
           const totalSiswa = studentCountByKelas[kelas.id] ?? 0;
@@ -142,11 +142,11 @@ export function DataKelasView({
               }`}
             >
               <div className={`h-1.5 w-full bg-gradient-to-r ${topBar}`} />
-              <div className="p-5">
-                <div className="flex items-start justify-between gap-4">
+              <div className="p-4 sm:p-5">
+                <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <h3 className="text-lg font-bold text-[#0F172A] truncate">
+                      <h3 className="text-base sm:text-lg font-bold text-[#0F172A] truncate">
                         {kelas.namaKelas}
                       </h3>
                       {isActive && (
@@ -165,7 +165,7 @@ export function DataKelasView({
                       type="button"
                       onClick={() => openEditKelas(kelas)}
                       aria-label={`Edit kelas ${kelas.namaKelas}`}
-                      className="btn-icon p-2 text-[#2563EB] hover:bg-[#EFF6FF] rounded-lg"
+                      className="btn-icon min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 text-[#2563EB] hover:bg-[#EFF6FF] rounded-lg"
                     >
                       <Pencil className="w-4 h-4" />
                     </button>
@@ -174,7 +174,7 @@ export function DataKelasView({
                         type="button"
                         onClick={() => setDeleteKelasTarget(kelas)}
                         aria-label={`Hapus kelas ${kelas.namaKelas}`}
-                        className="btn-icon p-2 text-[#64748B] hover:text-[#E11D48] hover:bg-[#FFF1F2] rounded-lg"
+                        className="btn-icon min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 text-[#64748B] hover:text-[#E11D48] hover:bg-[#FFF1F2] rounded-lg"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -182,26 +182,26 @@ export function DataKelasView({
                   </div>
                 </div>
 
-                <dl className="mt-4 pt-4 border-t border-[#F1F5F9] grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
-                  <div>
+                <dl className="mt-4 pt-3.5 border-t border-[#F1F5F9] grid grid-cols-2 gap-x-3 sm:gap-x-4 gap-y-2.5 text-sm">
+                  <div className="min-w-0">
                     <dt className="text-xs text-[#64748B]">Wali Kelas</dt>
                     <dd className="font-medium text-[#0F172A] truncate">{kelas.namaWaliKelas}</dd>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="text-xs text-[#64748B]">NIP / NUPTK</dt>
                     <dd className="font-mono text-xs text-[#334155] mt-0.5 tabular-nums truncate">
                       {kelas.nipWaliKelas || '—'}
                     </dd>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="text-xs text-[#64748B]">Ruang &amp; Sekolah</dt>
                     <dd className="text-[#334155] truncate">{kelas.ruangKelas || kelas.namaSekolah || '—'}</dd>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="text-xs text-[#64748B]">Jumlah Siswa</dt>
                     <dd className="font-mono font-semibold text-[#0E7490] tabular-nums">{totalSiswa} siswa</dd>
                   </div>
-                  <div>
+                  <div className="col-span-2 sm:col-span-1 min-w-0">
                     <dt className="text-xs text-[#64748B]">Iuran Kas Bulanan</dt>
                     <dd className="font-mono font-semibold text-[#047857] tabular-nums">
                       {formatRupiah(kelas.iuranKasBulanan)}
@@ -214,7 +214,7 @@ export function DataKelasView({
                     <button
                       type="button"
                       onClick={() => onSelectKelas(kelas.id)}
-                      className="btn-secondary w-full py-2 px-3 text-sm font-semibold text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] hover:bg-[#DBEAFE] rounded-xl"
+                      className="btn-secondary w-full min-h-[44px] sm:min-h-0 py-2 px-3 text-sm font-semibold text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] hover:bg-[#DBEAFE] rounded-xl"
                     >
                       Jadikan Kelas Aktif
                     </button>

@@ -272,7 +272,7 @@ export function Sidebar({
           type="button"
           onClick={onCloseMobile}
           aria-label="Tutup menu"
-          className="lg:hidden btn-icon p-1.5 -mr-1.5 text-white/70 hover:text-white hover:bg-white/10 rounded-lg"
+          className="lg:hidden btn-icon min-w-[44px] min-h-[44px] flex items-center justify-center p-2 -mr-2 text-white/70 hover:text-white hover:bg-white/10 rounded-xl"
         >
           <X className="w-5 h-5" />
         </button>
@@ -307,7 +307,7 @@ export function Sidebar({
       </div>
 
       {/* Primary Navigation */}
-      <nav className="relative z-10 flex-1 px-3 py-4 space-y-1.5 overflow-y-auto" aria-label="Menu utama">
+      <nav className="relative z-10 flex-1 px-3 py-3 space-y-1 overflow-y-auto no-scrollbar" aria-label="Menu utama">
         {menuItems.map(({ key, label, icon: Icon, activeClass, iconActiveBg }) => {
           const isActive = activeMenu === key;
           const customStyle =
@@ -334,7 +334,7 @@ export function Sidebar({
                     }
                   : undefined
               }
-              className={`nav-item group w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap shrink-0 ${
+              className={`nav-item group w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap shrink-0 ${
                 isActive
                   ? customStyle
                     ? 'text-white shadow-md'
@@ -447,7 +447,7 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={onOpenChangePassword}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-white/80 bg-white/10 hover:bg-white/18 hover:text-white whitespace-nowrap"
+                className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold text-white/85 bg-white/10 hover:bg-white/18 hover:text-white whitespace-nowrap"
               >
                 <KeyRound className="w-3.5 h-3.5 shrink-0" />
                 Password
@@ -457,7 +457,7 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={onLogout}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-[#FECACA] bg-[#E11D48]/20 hover:bg-[#E11D48]/35 hover:text-white whitespace-nowrap"
+                className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold text-[#FECACA] bg-[#E11D48]/20 hover:bg-[#E11D48]/35 hover:text-white whitespace-nowrap"
               >
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
                 Keluar

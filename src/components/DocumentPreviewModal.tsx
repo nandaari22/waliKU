@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, FileText, AlertCircle } from 'lucide-react';
+import { Download, FileText, AlertCircle, ExternalLink } from 'lucide-react';
 import { BuktiDokumenMeta } from '../types/models';
 import { getDocumentBlob } from '../lib/documentStore';
 import { formatFileSize, formatTanggal } from '../lib/format';
@@ -97,6 +97,17 @@ export function DocumentPreviewModal({
           >
             Tutup
           </button>
+          {meta?.driveFileUrl && (
+            <a
+              href={meta.driveFileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] hover:bg-[#DBEAFE] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            >
+              <ExternalLink className="w-4 h-4" />
+              Buka di Drive
+            </a>
+          )}
           {objectUrl && (
             <button
               type="button"
